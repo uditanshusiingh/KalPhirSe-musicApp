@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NH 48 Bus Animation — Ultrawide Banner (21:9)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #120d0a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+
+  // Resolution-specific layout configuration
+  const CFG = {
+    targetW: 2560,
+    targetH: 1080,
+    horizonY: 0.56,   // fraction of height where desert meets sky
+    roadY: 0.72,         // fraction of height where road top starts
+    roadH: 0.15,         // fraction of height for asphalt road
+    busScale: 0.21,   // scale relative to canvas min/width
+    busXFrac: 0.5,  // horizontal center of bus
+    cloudDepth: 0.24, // how low faceted clouds hang
+    speed: 1.15
+  };
+
+  let W = 0, H = 0, dpr = 1;
+  let speedMultiplier = 1;
+  let highBeam = false;
+  let showDust = true;
+  const palettes = {
+    royal: { body: '#252b63', trim: '#f2a827', accent: '#c82d2d', window: '#273c75' },
+    emerald: { body: '#14523d', trim: '#f0e2c4', accent: '#b54928', window: '#1c6b50' },
+    crimson: { body: '#9e1c24', trim: '#f2bc38', accent: '#4a1219', window: '#8a171e' },
+    teal: { body: '#165c66', trim: '#d48a29', accent: '#a84624', window: '#1f7885' }
+  };
+  let busPalette = palettes.royal;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Deterministic pseudo-random for consistent low-poly shapes
+  function rand(seed) {
+    let x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  // Generate low-poly cloud clusters
+  const clouds = [];
+  for (let i = 0; i < 18; i++) {
+    clouds.push({
+      x: (i / 18) * 1.6 - 0.2,
+      y: 0.04 + rand(i * 3 + 1) * CFG.cloudDepth,
+      r: 0.09 + rand(i * 7 + 2) * 0.11,
+      layer: i % 3,
+      seed: i * 19 + 5
+    });
+  }
+
+  // Generate low-poly hills
+  const hillsFar = [];
+  for (let i = 0; i < 12; i++) {
+    hillsFar.push({
+      x: (i / 12) * 1.5,
+      w: 0.18 + rand(i * 5 + 1) * 0.16,
+      h: 0.08 + rand(i * 11 + 2) * 0.10
+    });
+  }
+  const hillsNear = [];
+  for (let i = 0; i < 9; i++) {
+    hillsNear.push({
+      x: (i / 9) * 1.6,
+      w: 0.22 + rand(i * 13 + 3) * 0.18,
+      h: 0.11 + rand(i * 17 + 4) * 0.12
+    });
+  }
+
+  // Generate acacia trees
+  const trees = [];
+  for (let i = 0; i < 10; i++) {
+    trees.push({
+      x: (i / 10) * 1.5 + rand(i * 23) * 0.08,
+      scale: 0.65 + rand(i * 29) * 0.55,
+      layer: i % 2
+    });
+  }
+
+  // Foreground rocks & bushes
+  const fgProps = [];
+  for (let i = 0; i < 14; i++) {
+    fgProps.push({
+      x: (i / 14) * 1.5,
+      yOff: 0.18 + rand(i * 31) * 0.68,
+      size: 0.6 + rand(i * 37) * 0.8,
+      type: i % 3 === 0 ? 'bush' : 'rock'
+    });
+  }
+
+  // Dust particles behind wheels
+  const dust = [];
+  for (let i = 0; i < 28; i++) {
+    dust.push({
+      x: Math.random(),
+      y: Math.random(),
+      r: 3 + Math.random() * 9,
+      life: Math.random()
+    });
+  }
+
+  function poly(pts, fill, stroke) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
+  }
+
+  function drawSky() {
+    const horizon = H * CFG.horizonY;
+    const grad = ctx.createLinearGradient(0, 0, 0, horizon);
+    grad.addColorStop(0, '#12151f');
+    grad.addColorStop(0.42, '#282530');
+    grad.addColorStop(0.75, '#4b3835');
+    grad.addColorStop(1, '#7a5943');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, horizon + 2);
+
+    // Subtle stormy horizon glow on the right
+    const glow = ctx.createRadialGradient(W * 0.82, horizon * 0.85, 10, W * 0.82, horizon * 0.85, Math.max(W, H) * 0.48);
+    glow.addColorStop(0, 'rgba(196, 152, 114, 0.30)');
+    glow.addColorStop(0.5, 'rgba(110, 80, 68, 0.12)');
+    glow.addColorStop(1, 'rgba(18, 21, 31, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, horizon);
+  }
+
+  function drawFacetedCloud(cx, cy, r, layer, seed) {
+    const colors = layer === 0
+      ? ['#1c1f2b', '#262938', '#313344', '#171a24']
+      : layer === 1
+      ? ['#2d2b35', '#3a353d', '#493f43', '#24222b']
+      : ['#453b3c', '#574945', '#68554b', '#362e30'];
+
+    const pts = [];
+    const n = 7;
+    for (let i = 0; i < n; i++) {
+      const ang = (i / n) * Math.PI * 2;
+      const rad = r * (0.72 + rand(seed + i * 3) * 0.48);
+      pts.push([cx + Math.cos(ang) * rad * 1.45, cy + Math.sin(ang) * rad * 0.62]);
+    }
+    const center = [cx + (rand(seed) - 0.5) * r * 0.3, cy + (rand(seed + 1) - 0.5) * r * 0.15];
+    for (let i = 0; i < n; i++) {
+      const p1 = pts[i];
+      const p2 = pts[(i + 1) % n];
+      poly([center, p1, p2], colors[i % colors.length]);
+    }
+  }
+
+  function drawHills(t) {
+    const horizon = H * CFG.horizonY;
+    const roadTop = H * CFG.roadY;
+
+    // Far hills
+    const spanFar = W * 1.5;
+    hillsFar.forEach((h, idx) => {
+      let x = ((h.x * spanFar - t * 14 * (CFG.speed * speedMultiplier)) % spanFar + spanFar) % spanFar - W * 0.25;
+      const hw = h.w * W;
+      const hh = h.h * H;
+      const peakX = x + hw * 0.45;
+      const peakY = horizon - hh;
+      poly([[x, horizon], [peakX, peakY], [x + hw * 0.6, horizon]], '#291e18');
+      poly([[peakX, peakY], [x + hw, horizon], [x + hw * 0.6, horizon]], '#1b1411');
+    });
+
+    // Desert ground plane
+    const gGrad = ctx.createLinearGradient(0, horizon, 0, roadTop);
+    gGrad.addColorStop(0, '#3a2a1d');
+    gGrad.addColorStop(1, '#4c3724');
+    ctx.fillStyle = gGrad;
+    ctx.fillRect(0, horizon, W, roadTop - horizon + 2);
+
+    // Near low-poly hills
+    const spanNear = W * 1.6;
+    hillsNear.forEach((h) => {
+      let x = ((h.x * spanNear - t * 34 * (CFG.speed * speedMultiplier)) % spanNear + spanNear) % spanNear - W * 0.3;
+      const hw = h.w * W;
+      const hh = h.h * H;
+      const base = horizon + (roadTop - horizon) * 0.35;
+      const px = x + hw * 0.42;
+      const py = base - hh;
+      poly([[x, base], [px, py], [x + hw * 0.55, base]], '#5a4128');
+      poly([[px, py], [x + hw * 0.85, base - hh * 0.35], [x + hw * 0.55, base]], '#46311d');
+      poly([[x + hw * 0.85, base - hh * 0.35], [x + hw, base], [x + hw * 0.55, base]], '#312114');
+    });
+  }
+
+  function drawTrees(t) {
+    const horizon = H * CFG.horizonY;
+    const roadTop = H * CFG.roadY;
+    const span = W * 1.5;
+
+    trees.forEach((tr) => {
+      const spd = tr.layer === 0 ? 48 : 85;
+      let x = ((tr.x * span - t * spd * (CFG.speed * speedMultiplier)) % span + span) % span - W * 0.2;
+      const baseY = horizon + (roadTop - horizon) * (tr.layer === 0 ? 0.52 : 0.82);
+      const s = Math.min(W, H) * 0.048 * tr.scale * (tr.layer === 0 ? 0.8 : 1.15);
+
+      // Trunk
+      ctx.fillStyle = '#241811';
+      ctx.fillRect(x - s * 0.1, baseY - s * 1.2, s * 0.2, s * 1.2);
+      // Low-poly canopy
+      poly([
+        [x - s * 0.95, baseY - s * 1.1],
+        [x - s * 0.45, baseY - s * 1.75],
+        [x + s * 0.45, baseY - s * 1.8],
+        [x + s * 1.0, baseY - s * 1.15]
+      ], tr.layer === 0 ? '#4d4d1f' : '#5e5d24');
+      poly([
+        [x - s * 0.95, baseY - s * 1.1],
+        [x + s * 1.0, baseY - s * 1.15],
+        [x + s * 0.2, baseY - s * 0.95]
+      ], '#2f3213');
+    });
+  }
+
+  function drawRoad(t) {
+    const roadTop = H * CFG.roadY;
+    const roadH = H * CFG.roadH;
+
+    // Asphalt
+    const rGrad = ctx.createLinearGradient(0, roadTop, 0, roadTop + roadH);
+    rGrad.addColorStop(0, '#1e1c21');
+    rGrad.addColorStop(0.5, '#2b282e');
+    rGrad.addColorStop(1, '#19171b');
+    ctx.fillStyle = rGrad;
+    ctx.fillRect(0, roadTop, W, roadH);
+
+    // Top & bottom shoulder lines
+    ctx.fillStyle = 'rgba(215, 208, 195, 0.35)';
+    ctx.fillRect(0, roadTop + 2, W, Math.max(1.5, roadH * 0.03));
+    ctx.fillStyle = 'rgba(225, 218, 205, 0.55)';
+    ctx.fillRect(0, roadTop + roadH - Math.max(3, roadH * 0.08), W, Math.max(2, roadH * 0.04));
+
+    // Scrolling dashed center markings
+    const dashW = Math.max(26, W * 0.045);
+    const gap = dashW * 1.4;
+    const period = dashW + gap;
+    const offset = (t * 260 * (CFG.speed * speedMultiplier)) % period;
+    ctx.fillStyle = 'rgba(235, 228, 210, 0.5)';
+    for (let x = -period; x < W + period; x += period) {
+      ctx.fillRect(x - offset, roadTop + roadH * 0.46, dashW, Math.max(2, roadH * 0.05));
+    }
+
+    // NH 48 Milestone scrolling on roadside
+    const msSpan = W * 2.2;
+    const msX = ((W * 1.2 - t * 145 * (CFG.speed * speedMultiplier)) % msSpan + msSpan) % msSpan - 60;
+    const msH = Math.max(18, roadH * 0.34);
+    const msW = msH * 0.72;
+    const msY = roadTop - msH * 0.92;
+    ctx.fillStyle = '#d9d0be';
+    ctx.fillRect(msX, msY + msH * 0.35, msW, msH * 0.65);
+    ctx.fillStyle = '#e5a01d';
+    ctx.beginPath();
+    ctx.arc(msX + msW / 2, msY + msH * 0.35, msW / 2, Math.PI, 0);
+    ctx.fill();
+
+    // Foreground dirt strip below road
+    const fgTop = roadTop + roadH;
+    const fgGrad = ctx.createLinearGradient(0, fgTop, 0, H);
+    fgGrad.addColorStop(0, '#36271a');
+    fgGrad.addColorStop(1, '#140e0a');
+    ctx.fillStyle = fgGrad;
+    ctx.fillRect(0, fgTop, W, H - fgTop);
+  }
+
+  function drawForegroundProps(t) {
+    const fgTop = H * (CFG.roadY + CFG.roadH);
+    const fgH = H - fgTop;
+    if (fgH < 8) return;
+    const span = W * 1.5;
+
+    fgProps.forEach((p) => {
+      let x = ((p.x * span - t * 340 * (CFG.speed * speedMultiplier)) % span + span) % span - W * 0.15;
+      const y = fgTop + fgH * p.yOff;
+      const s = Math.min(W, H) * 0.028 * p.size;
+      if (p.type === 'rock') {
+        poly([[x - s, y], [x - s * 0.35, y - s * 0.7], [x + s * 0.5, y - s * 0.55], [x + s, y]], '#231b16');
+        poly([[x - s * 0.35, y - s * 0.7], [x + s * 0.5, y - s * 0.55], [x + s * 0.1, y]], '#31261e');
+      } else {
+        poly([[x - s * 0.7, y], [x - s * 0.3, y - s * 0.85], [x, y - s * 0.3], [x + s * 0.35, y - s * 0.9], [x + s * 0.7, y]], '#262b14');
+      }
+    });
+  }
+
+  function drawBus(t) {
+    const roadTop = H * CFG.roadY;
+    const roadH = H * CFG.roadH;
+    const unit = Math.min(W * CFG.busScale, H * 0.56);
+    const busW = unit * 1.95;
+    const busH = unit * 0.76;
+
+    const bounce = Math.sin(t * 15) * (unit * 0.008) + Math.sin(t * 29) * (unit * 0.003);
+    const bx = W * CFG.busXFrac - busW * 0.5;
+    const wheelR = unit * 0.155;
+    const groundY = roadTop + roadH * 0.56;
+    const by = groundY - busH - wheelR * 0.55 + bounce;
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+    ctx.beginPath();
+    ctx.ellipse(bx + busW * 0.5, groundY + wheelR * 0.1, busW * 0.52, wheelR * 0.28, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Dust trail behind rear wheel
+    if (showDust) dust.forEach((d) => {
+      const prog = (d.life + t * 0.9 * (CFG.speed * speedMultiplier)) % 1;
+      const dx = bx - prog * busW * 0.42;
+      const dy = groundY - prog * unit * 0.18 + Math.sin(prog * 9 + d.y * 6) * 4;
+      const rad = d.r * (unit / 180) * (0.5 + prog * 1.6);
+      ctx.fillStyle = `rgba(145, 112, 78, ${(1 - prog) * 0.22})`;
+      ctx.beginPath();
+      ctx.arc(dx, dy, rad, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Volumetric Headlight beam
+    const hlX = bx + busW * 0.99;
+    const hlY = by + busH * 0.82;
+    const beamLen = busW * 0.85;
+    const beamGrad = ctx.createLinearGradient(hlX, hlY, hlX + beamLen, hlY);
+    beamGrad.addColorStop(0, `rgba(255, 232, 165, ${highBeam ? 0.78 : 0.3})`);
+    beamGrad.addColorStop(0.4, `rgba(255, 215, 130, ${highBeam ? 0.28 : 0.07})`);
+    beamGrad.addColorStop(1, 'rgba(255, 215, 130, 0)');
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(hlX, hlY - unit * 0.04);
+    ctx.lineTo(hlX + beamLen, hlY - unit * 0.24);
+    ctx.lineTo(hlX + beamLen, hlY + unit * 0.28);
+    ctx.lineTo(hlX, hlY + unit * 0.06);
+    ctx.closePath();
+    ctx.fill();
+
+    // --- ROOF LUGGAGE RACK & ITEMS ---
+    const rackY = by - unit * 0.04;
+    ctx.strokeStyle = '#1f1916';
+    ctx.lineWidth = Math.max(2, unit * 0.015);
+    ctx.strokeRect(bx + busW * 0.08, rackY - unit * 0.06, busW * 0.56, unit * 0.06);
+
+    // Crate 1
+    ctx.fillStyle = '#c88c4b';
+    ctx.fillRect(bx + busW * 0.10, rackY - unit * 0.22, busW * 0.10, unit * 0.22);
+    ctx.strokeStyle = '#6f4821';
+    ctx.strokeRect(bx + busW * 0.10, rackY - unit * 0.22, busW * 0.10, unit * 0.22);
+
+    // Tall Crate 2
+    ctx.fillStyle = '#d99850';
+    ctx.fillRect(bx + busW * 0.21, rackY - unit * 0.28, busW * 0.10, unit * 0.28);
+    ctx.strokeRect(bx + busW * 0.21, rackY - unit * 0.28, busW * 0.10, unit * 0.28);
+
+    // Suitcase 3
+    ctx.fillStyle = '#9e562c';
+    ctx.fillRect(bx + busW * 0.32, rackY - unit * 0.20, busW * 0.11, unit * 0.20);
+
+    // Clay Matka (pot)
+    const mx = bx + busW * 0.47;
+    const my = rackY - unit * 0.12;
+    ctx.fillStyle = '#b9693b';
+    ctx.beginPath();
+    ctx.arc(mx, my, unit * 0.10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#8e4924';
+    ctx.fillRect(mx - unit * 0.045, my - unit * 0.14, unit * 0.09, unit * 0.05);
+
+    // Bundled tarp bag
+    poly([
+      [bx + busW * 0.52, rackY],
+      [bx + busW * 0.54, rackY - unit * 0.21],
+      [bx + busW * 0.64, rackY - unit * 0.19],
+      [bx + busW * 0.67, rackY]
+    ], '#6f7351');
+    poly([
+      [bx + busW * 0.54, rackY - unit * 0.21],
+      [bx + busW * 0.64, rackY - unit * 0.19],
+      [bx + busW * 0.60, rackY - unit * 0.11]
+    ], '#49526b');
+
+    // --- MAIN BUS BODY (ROYAL INDIGO BLUE, CRIMSON RED & WARM GOLD) ---
+    // Base Indigo body
+    ctx.fillStyle = busPalette.body;
+    ctx.fillRect(bx, by, busW * 0.96, busH);
+    // Slanted front windshield nose
+    poly([
+      [bx + busW * 0.96, by],
+      [bx + busW, by + busH * 0.52],
+      [bx + busW, by + busH],
+      [bx + busW * 0.96, by + busH]
+    ], '#1c2150');
+
+    // Warm Gold roof trim band
+    ctx.fillStyle = busPalette.trim;
+    ctx.fillRect(bx, by, busW * 0.965, busH * 0.085);
+
+    // Crimson red upper window surround
+    ctx.fillStyle = busPalette.accent;
+    ctx.fillRect(bx, by + busH * 0.085, busW * 0.96, busH * 0.43);
+
+    // Decorative gold folk-art beltline
+    ctx.fillStyle = busPalette.trim;
+    ctx.fillRect(bx, by + busH * 0.515, busW * 0.985, busH * 0.075);
+
+    // Geometric Truck-Art lower panels (Royal Indigo, Crimson Red, Warm Gold)
+    const ly = by + busH * 0.59;
+    const lh = busH * 0.41;
+    poly([[bx, ly], [bx + busW * 0.34, ly], [bx + busW * 0.18, ly + lh], [bx, ly + lh]], '#1f285e');
+    poly([[bx + busW * 0.18, ly + lh], [bx + busW * 0.34, ly], [bx + busW * 0.44, ly + lh]], '#d63031');
+    poly([[bx + busW * 0.34, ly], [bx + busW * 0.48, ly + lh * 0.45], [bx + busW * 0.41, ly + lh]], '#f6b93b');
+    poly([[bx + busW * 0.44, ly], [bx + busW * 0.72, ly], [bx + busW * 0.64, ly + lh], [bx + busW * 0.48, ly + lh]], busPalette.window);
+    poly([[bx + busW * 0.46, ly + lh * 0.25], [bx + busW * 0.68, ly + lh * 0.25], [bx + busW * 0.65, ly + lh * 0.65], [bx + busW * 0.49, ly + lh * 0.65]], busPalette.accent);
+    poly([[bx + busW * 0.70, ly], [bx + busW * 0.92, ly], [bx + busW * 0.85, ly + lh], [bx + busW * 0.64, ly + lh]], busPalette.trim);
+    poly([[bx + busW * 0.85, ly + lh], [bx + busW * 0.92, ly], [bx + busW, ly + lh]], busPalette.body);
+
+    // Rear ladder
+    ctx.fillStyle = '#181414';
+    ctx.fillRect(bx - unit * 0.025, by - unit * 0.04, unit * 0.025, busH * 0.92);
+
+    // --- WINDOWS & PASSENGERS ---
+    const winCount = 7;
+    const winStartX = bx + busW * 0.04;
+    const winGap = busW * 0.108;
+    const winW = busW * 0.086;
+    const winH = busH * 0.32;
+    const winY = by + busH * 0.135;
+    const shirtColors = ['#e84393', '#2ecc71', '#f1c40f', '#9b59b6', '#e67e22', '#3498db', '#f39c12'];
+
+    for (let i = 0; i < winCount; i++) {
+      const wx = winStartX + i * winGap;
+      // Window frame
+      ctx.fillStyle = '#f8e6c8';
+      ctx.fillRect(wx - 2, winY - 2, winW + 4, winH + 4);
+      // Dark interior
+      ctx.fillStyle = '#2d1e17';
+      ctx.fillRect(wx, winY, winW, winH);
+      // Arched valance (royal blue & gold)
+      ctx.fillStyle = i % 2 === 0 ? busPalette.window : busPalette.accent;
+      ctx.beginPath();
+      ctx.arc(wx + winW / 2, winY + winH * 0.32, winW * 0.44, Math.PI, 0);
+      ctx.fill();
+      // Passenger silhouette (windows 2-5)
+      if (i >= 1 && i <= 5) {
+        ctx.fillStyle = shirtColors[i];
+        ctx.fillRect(wx + winW * 0.25, winY + winH * 0.62, winW * 0.42, winH * 0.38);
+        ctx.fillStyle = '#d49a6a';
+        ctx.fillRect(wx + winW * 0.32, winY + winH * 0.38, winW * 0.28, winH * 0.24);
+      }
+    }
+
+    // Driver cabin window
+    const cabX = bx + busW * 0.835;
+    const cabW = busW * 0.11;
+    ctx.fillStyle = '#3b4a6b';
+    ctx.fillRect(cabX, winY, cabW, winH * 1.08);
+    // Driver
+    ctx.fillStyle = '#e5b27a';
+    ctx.fillRect(cabX + cabW * 0.2, winY + winH * 0.3, cabW * 0.26, winH * 0.26);
+    ctx.fillStyle = '#dfe6e9';
+    ctx.fillRect(cabX + cabW * 0.15, winY + winH * 0.56, cabW * 0.35, winH * 0.48);
+
+    // Headlight & Taillight
+    ctx.fillStyle = '#fff5cc';
+    ctx.fillRect(bx + busW * 0.975, by + busH * 0.78, busW * 0.028, busH * 0.11);
+    ctx.fillStyle = '#ff3838';
+    ctx.fillRect(bx - 1, by + busH * 0.74, busW * 0.015, busH * 0.12);
+
+    // --- SPINNING WHEELS ---
+    const wheelPositions = [bx + busW * 0.24, bx + busW * 0.79];
+    const angle = t * 11 * (CFG.speed * speedMultiplier);
+
+    wheelPositions.forEach((wx) => {
+      const wy = groundY - wheelR * 0.95;
+      // Wheel arch shadow
+      ctx.fillStyle = '#110e10';
+      ctx.beginPath();
+      ctx.arc(wx, wy, wheelR * 1.18, Math.PI, 0);
+      ctx.fill();
+
+      // Tire
+      ctx.save();
+      ctx.translate(wx, wy);
+      ctx.rotate(angle);
+
+      ctx.fillStyle = '#1c1a1c';
+      ctx.beginPath();
+      ctx.arc(0, 0, wheelR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rim
+      ctx.fillStyle = '#6c6864';
+      ctx.beginPath();
+      ctx.arc(0, 0, wheelR * 0.56, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Spokes / lug pattern
+      ctx.strokeStyle = '#2c2927';
+      ctx.lineWidth = Math.max(2, wheelR * 0.12);
+      for (let s = 0; s < 5; s++) {
+        const a = (s / 5) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * wheelR * 0.52, Math.sin(a) * wheelR * 0.52);
+        ctx.stroke();
+      }
+
+      // Hubcap
+      ctx.fillStyle = '#d4a238';
+      ctx.beginPath();
+      ctx.arc(0, 0, wheelR * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    });
+  }
+
+  let start = performance.now();
+  let pausedAt = null;
+  let pausedFor = 0;
+  window.addEventListener('message', (event) => {
+    if (event.source !== window.parent || event.origin !== window.location.origin) return;
+    if (event.data?.channel !== 'bus-driver-scene' || !event.data.controls) return;
+    const next = event.data.controls;
+    if (typeof next.playing === 'boolean') {
+      if (!next.playing && pausedAt === null) pausedAt = performance.now();
+      if (next.playing && pausedAt !== null) {
+        pausedFor += performance.now() - pausedAt;
+        pausedAt = null;
+      }
+    }
+    if (Number.isFinite(Number(next.speed))) speedMultiplier = Math.max(0.4, Math.min(2, Number(next.speed)));
+    if (typeof next.highBeam === 'boolean') highBeam = next.highBeam;
+    if (typeof next.showDust === 'boolean') showDust = next.showDust;
+    if (typeof next.theme === 'string' && palettes[next.theme]) busPalette = palettes[next.theme];
+  });
+  function frame(now) {
+    const t = ((pausedAt === null ? now : pausedAt) - start - pausedFor) / 1000;
+    ctx.clearRect(0, 0, W, H);
+
+    drawSky();
+
+    // Faceted clouds parallax
+    const cSpan = W * 1.6;
+    clouds.forEach((c) => {
+      const spd = (c.layer + 1) * 7 * (CFG.speed * speedMultiplier);
+      let cx = ((c.x * cSpan - t * spd) % cSpan + cSpan) % cSpan - W * 0.3;
+      drawFacetedCloud(cx, H * c.y, Math.max(W, H) * c.r, c.layer, c.seed);
+    });
+
+    drawHills(t);
+    drawTrees(t);
+    drawRoad(t);
+    drawBus(t);
+    drawForegroundProps(t);
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

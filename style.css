@@ -433,7 +433,7 @@ body.bhojpuri-page::before{background-image:url("assets/bhojpuri-bangers/Desktop
 @media(max-width:680px){.bhojpuri-quotes{width:calc(100vw - 24px);margin-top:28px;padding:38px 16px}.bhojpuri-quotes-heading{margin-bottom:24px}.bhojpuri-quotes-heading h2{font-size:32px}.bhojpuri-quotes-grid{grid-template-columns:1fr;gap:12px}.bhojpuri-quote-card{min-height:0;padding:19px 18px;border-radius:14px}.bhojpuri-quote-card h3{font-size:16px;line-height:1.5}.bhojpuri-quote-card p{font-size:14px;line-height:1.55}}
 
 body.bus-driver-page::before{display:none}
-#busSceneCanvas{position:fixed;inset:0;z-index:0;display:block;width:100vw;height:100vh;pointer-events:none}
+#busSceneFrame{position:fixed;inset:0;z-index:0;display:block;width:100vw;height:100vh;border:0;pointer-events:none;background:#120d0a}
 
 .bus-controls-section{position:absolute;top:clamp(105px,16vh,160px);left:50%;z-index:12;width:min(880px,calc(100vw - 32px));margin:0;transform:translateX(-50%);color:#e6d8c5}
 .bus-controls-summary{display:flex;width:max-content;min-height:42px;align-items:center;justify-content:center;gap:9px;margin:0 auto;padding:0 17px;border:1px solid rgba(201,186,167,.26);border-radius:999px;background:rgba(24,17,13,.88);box-shadow:0 6px 20px #0006;color:#f0e3d0;font:600 12px Hind,system-ui,sans-serif;cursor:pointer;list-style:none;backdrop-filter:blur(10px)}
@@ -563,7 +563,7 @@ body .wrap.player-page #radio{animation:radio-gentle-float 4.8s ease-in-out infi
 /* Keep the radio and its quote visible on the first screen on phones and tablets. */
 @media(max-width:900px){
   .hero-tools{height:46px;margin:0 auto 12px;padding:0;transform:none}
-  body .wrap.player-page #radio{margin-top:clamp(0px,calc(100svh - 430px),500px)}
+  body .wrap.player-page #radio{margin-top:calc(clamp(0px,calc(100svh - 430px),500px) + 100px)}
   body .wrap.player-page .quote{margin:8px auto 12px;min-height:0;padding:4px 8px;font-size:clamp(15px,4.5vw,19px);line-height:1.35}
 }
 
@@ -572,3 +572,5 @@ body.bus-driver-page .wrap.player-page #radio{
   background:linear-gradient(110deg,rgba(35,25,20,.56),rgba(45,31,24,.52));
   backdrop-filter:blur(3px);
 }
+body.bus-driver-page .about>p a{color:#e9b83f;text-decoration-color:rgba(233,184,63,.65);text-underline-offset:3px}
+body.bus-driver-page .about>p a:hover{color:#ffd66b}

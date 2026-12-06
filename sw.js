@@ -1,4 +1,4 @@
-const C = 'ctr-v144';
+const C = 'ctr-v147';
 const FILES = ['./', 'index.html', 'about.html', 'faq.html', 'bus-driver.html', 'bhojpuri-bangers.html', 'style.css', 'assets/bus-driver-scene.js', 'manifest.webmanifest', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'assets/backgrounds/image.png', 'assets/support/kal-phir-se-support-qr.jpg', 'assets/bhojpuri-bangers/Desktop Hero Banner.webp', 'assets/bhojpuri-bangers/Mobile Full-Screen Hero.webp', 'assets/bhojpuri-bangers/Sidebar and Mobile Card.webp', 'assets/bhojpuri-bangers/Slim Website Header Banner.webp', 'assets/bhojpuri-bangers/Square Thumbnail and Card.webp', 'assets/bhojpuri-bangers/Tablet and Blog Card.webp', 'assets/bhojpuri-bangers/Ultrawide Website Banner.webp'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(

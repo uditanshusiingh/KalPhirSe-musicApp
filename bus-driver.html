@@ -402,6 +402,12 @@
       /* =================================== */
 
       const $ = (s) => document.querySelector(s);
+      const themePicker = $(".theme-picker");
+      document.addEventListener("click", (event) => {
+        if (themePicker.open && !themePicker.contains(event.target)) {
+          themePicker.open = false;
+        }
+      });
       const backToTop = $("#backToTop");
       window.addEventListener("scroll", () => {
         backToTop.hidden = window.scrollY < 320;

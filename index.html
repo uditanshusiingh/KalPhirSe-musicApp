@@ -199,6 +199,24 @@
                 🔊
               </button>
             </div>
+            <div class="misc-control">
+              <button class="sm misc-button" id="miscToggle" type="button" aria-label="Sleep timer and equalizer" aria-expanded="false" aria-controls="miscPopover">⋯</button>
+              <div class="misc-popover" id="miscPopover" hidden>
+                <label class="misc-label" for="sleepTimer">Sleep timer</label>
+                <select id="sleepTimer">
+                  <option value="0">बंद</option>
+                  <option value="10">10 मिनट</option>
+                  <option value="20">20 मिनट</option>
+                  <option value="30">30 मिनट</option>
+                  <option value="45">45 मिनट</option>
+                  <option value="60">60 मिनट</option>
+                </select>
+                <p class="sleep-status" id="sleepStatus" aria-live="polite"></p>
+                <div class="misc-divider"></div>
+                <span class="misc-label">Equalizer</span>
+                <p class="misc-note">YouTube embedded audio par website equalizer effects apply nahi kar sakti.</p>
+              </div>
+            </div>
           </div>
           <div class="tv hide" id="tv">
             <iframe
@@ -615,6 +633,47 @@
         }
       });
 
+      const miscPopover = $("#miscPopover");
+      const miscButton = $("#miscToggle");
+      const sleepTimerSelect = $("#sleepTimer");
+      const sleepStatus = $("#sleepStatus");
+      let sleepTimerId = null;
+      miscButton.onclick = () => {
+        miscPopover.hidden = !miscPopover.hidden;
+        miscButton.setAttribute("aria-expanded", String(!miscPopover.hidden));
+        volumePopover.hidden = true;
+        volumeButton.setAttribute("aria-expanded", "false");
+      };
+      sleepTimerSelect.onchange = () => {
+        window.clearTimeout(sleepTimerId);
+        sleepTimerId = null;
+        const minutes = Number(sleepTimerSelect.value);
+        if (!minutes) {
+          sleepStatus.textContent = "Sleep timer बंद है";
+          return;
+        }
+        sleepStatus.textContent = `${minutes} मिनट बाद playback रुक जाएगा`;
+        sleepTimerId = window.setTimeout(() => {
+          if (player && typeof player.pauseVideo === "function") player.pauseVideo();
+          sleepTimerSelect.value = "0";
+          sleepStatus.textContent = "Timer पूरा हुआ — playback रोक दिया।";
+          sleepTimerId = null;
+        }, minutes * 60 * 1000);
+      };
+      document.addEventListener("pointerdown", (e) => {
+        if (!e.target.closest(".misc-control")) {
+          miscPopover.hidden = true;
+          miscButton.setAttribute("aria-expanded", "false");
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !miscPopover.hidden) {
+          miscPopover.hidden = true;
+          miscButton.setAttribute("aria-expanded", "false");
+          miscButton.focus();
+        }
+      });
+
       const rainCanvas = $("#rainCanvas");
       const rainCtx = rainCanvas.getContext("2d");
       const flashOverlay = $("#lightningFlashOverlay");
@@ -825,7 +884,7 @@
         if (e.target === supportDialog) supportDialog.close();
       });
       openSupportDialog();
-      window.setInterval(openSupportDialog, 5 * 60 * 1000);
+      window.setInterval(openSupportDialog, 20 * 60 * 1000);
 
       $("#shareTrigger").onclick = async () => {
         const shareData = { title: document.title, text: "Kal Phir Se — Wahi Gaane, Phir Se.", url: location.href };

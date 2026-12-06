@@ -1,1051 +1,919 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ALL NIGHT ON NH 48 — Low-Poly Bus Animation</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <style>
-        body {
-            background-color: #110c09;
-            color: #c9baa7;
-            font-family: 'Inter', sans-serif;
-            margin: 0;
-            overflow-x: hidden;
-        }
-
-        /* Cinematic vignette overlay to blend canvas seamlessly into #110c09 */
-        .viewport-vignette {
-            pointer-events: none;
-            box-shadow: inset 0 0 60px 24px #110c09, inset 0 -36px 40px 10px #110c09;
-        }
-
-        .control-btn {
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .control-btn:active {
-            transform: scale(0.96);
-        }
-    </style>
-</head>
-<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 select-none">
-
-    <!-- Minimalist Header -->
-    <header class="w-full max-w-5xl flex items-center justify-center gap-4 sm:gap-6 mb-5 sm:mb-7">
-        <span class="h-[1px] w-12 sm:w-20 md:w-28 bg-gradient-to-r from-transparent to-[#c9baa7]/40"></span>
-        <h1 class="text-xs sm:text-sm md:text-base font-medium tracking-[0.35em] text-[#c9baa7] uppercase text-center whitespace-nowrap">
-            All Night On NH 48
-        </h1>
-        <span class="h-[1px] w-12 sm:w-20 md:w-28 bg-gradient-to-l from-transparent to-[#c9baa7]/40"></span>
-    </header>
-
-    <!-- Main Cinematic Viewport -->
-    <main class="w-full max-w-5xl relative">
-        <div id="canvas-container" class="relative w-full aspect-[16/9] sm:aspect-[19/9] rounded-xl overflow-hidden bg-[#1a120d]">
-            <canvas id="sceneCanvas" class="w-full h-full block"></canvas>
-            <!-- Soft Vignette Edge Blending -->
-            <div class="viewport-vignette absolute inset-0 rounded-xl"></div>
-        </div>
-
-        <!-- Subtle Controls Bar -->
-        <section class="mt-6 flex flex-wrap items-center justify-between gap-3 px-2 sm:px-4 py-3 rounded-xl bg-[#18110d]/80 border border-[#c9baa7]/10 backdrop-blur-sm">
-            
-            <!-- Playback Control -->
-            <div class="flex items-center gap-2">
-                <button id="playPauseBtn" class="control-btn flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#2a1e17] hover:bg-[#38281f] text-[#e6d8c5] text-xs font-medium tracking-wider uppercase border border-[#c9baa7]/15">
-                    <span id="playPauseIcon">❚❚</span>
-                    <span id="playPauseText">Pause</span>
-                </button>
+﻿<!doctype html>
+<html lang="hi" translate="no" class="notranslate">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="google" content="notranslate" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Bus Driver | Highway Radio</title>
+    <meta
+      name="description"
+      content="लंबे रास्तों और रात की सवारी के लिए Bus Driver Radio—गाने फ्री सुनिए, बिना साइन-अप।"
+    />
+    <meta property="og:title" content="Bus Driver | Highway Radio" />
+    <meta property="og:description" content="Raaste lambe, gaane saath." />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#17110f" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="assets/icons/icon-192.png" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Hind:wght@400;600&family=Oswald:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="bus-driver-page">
+    <div class="wrap player-page">
+      <header class="masthead">
+        <nav class="site-nav" aria-label="मुख्य नेविगेशन">
+          <span class="online-pill">
+            <i class="live-dot"></i>
+            <span class="online-label">LIVE RADIO</span>
+          </span>
+          <details class="theme-picker">
+            <summary>Change Theme</summary>
+            <div class="theme-menu" aria-label="Theme options">
+              <a href="index.html">🎵 Kal Phir Se</a>
+              <a href="bus-driver.html">🚌 Bus Driver</a>
+              <a href="bhojpuri-bangers.html">🐘 Bhojpuri Bangers</a>
             </div>
+          </details>
+          <div class="nav-links">
+            <a class="nav-action" href="#about">About</a>
+            <a class="nav-action" href="#faq">FAQ</a>
+            <button class="support-link" id="supportTrigger" type="button">
+              <span class="support-label">Support us</span>
+              <span class="support-heart" aria-hidden="true">❤️</span>
+            </button>
+          </div>
+        </nav>
+      </header>
 
-            <!-- Speed Selector -->
-            <div class="flex items-center gap-1.5 bg-[#120c09] p-1 rounded-lg border border-[#c9baa7]/10">
-                <button data-speed="0.55" class="speed-btn control-btn px-3 py-1.5 rounded-md text-[11px] font-medium tracking-wide text-[#c9baa7]/60 hover:text-[#e6d8c5]">
-                    Slow Cruise
-                </button>
-                <button data-speed="1.0" class="speed-btn control-btn px-3 py-1.5 rounded-md text-[11px] font-medium tracking-wide bg-[#36261d] text-[#f0e3d0] shadow-sm">
-                    Normal
-                </button>
-                <button data-speed="1.65" class="speed-btn control-btn px-3 py-1.5 rounded-md text-[11px] font-medium tracking-wide text-[#c9baa7]/60 hover:text-[#e6d8c5]">
-                    Highway Express
-                </button>
-            </div>
+      <main id="home">
+        <section class="hero-tools" aria-hidden="true"></section>
 
-            <!-- Atmosphere & Lighting Toggles -->
-            <div class="flex items-center gap-2">
-                <button id="highBeamBtn" class="control-btn flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#241913] hover:bg-[#33241c] text-[#c9baa7]/80 text-xs font-medium border border-[#c9baa7]/15">
-                    <span id="beamDot" class="w-2 h-2 rounded-full bg-[#e6a945] shadow-[0_0_6px_#e6a945]"></span>
-                    <span>High-Beam</span>
-                </button>
-                <button id="dustBtn" class="control-btn flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#33241c] hover:bg-[#3d2b22] text-[#e6d8c5] text-xs font-medium border border-[#c9baa7]/25">
-                    <span id="dustDot" class="w-2 h-2 rounded-full bg-[#c9baa7]"></span>
-                    <span>Dust &amp; Haze</span>
-                </button>
-            </div>
+        <dialog
+          class="action-dialog support-dialog"
+          id="supportDialog"
+          aria-labelledby="supportTitle"
+        >
+          <button
+            class="dialog-close"
+            id="supportClose"
+            type="button"
+            aria-label="बंद करें"
+          >
+            ×
+          </button>
+          <div class="support-heart-badge" aria-hidden="true">❤️</div>
+          <h2 id="supportTitle">
+            No ads - Just memories. Support the Platform to Stay FOREVER
+          </h2>
+          <p>
+            With over 1 Lac daily visitors, We promise never to put ads and ruin your
+            experience. But web server costs are high to keep this website smooth,
+            Please send any amount you wish. Thank you in advance! ❤️️
+          </p>
+          <img
+            class="support-qr"
+            src="assets/support/kal-phir-se-support-qr.jpg"
+            alt="Uditanshu Kumar Kotak UPI payment QR code"
+            loading="lazy"
+          />
+          <a
+            class="support-download"
+            href="assets/support/kal-phir-se-support-qr.jpg"
+            download="kal-phir-se-support-qr.jpg"
+          >
+            ↓ &nbsp; Download QR Code
+          </a>
+          <p class="support-hint">Save it and scan with any UPI app.</p>
+          <button class="support-dismiss" id="supportDismiss" type="button">
+            Dismiss
+          </button>
+        </dialog>
 
-            <!-- Bus Livery / Color Theme Switcher -->
-            <div class="w-full pt-2.5 mt-1 border-t border-[#c9baa7]/10 flex flex-wrap items-center justify-between gap-2">
-                <span class="text-[11px] uppercase tracking-[0.2em] text-[#c9baa7]/60 font-medium">Bus Livery</span>
-                <div class="flex flex-wrap items-center gap-1.5 bg-[#120c09] p-1 rounded-lg border border-[#c9baa7]/10">
-                    <button data-theme="royal" class="theme-btn control-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-medium bg-[#36261d] text-[#f0e3d0] shadow-sm">
-                        <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-[#1a2b5c] via-[#b8252a] to-[#e8b339] border border-white/20"></span>
-                        <span>Royal Blue &amp; Gold</span>
-                    </button>
-                    <button data-theme="emerald" class="theme-btn control-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-medium text-[#c9baa7]/60 hover:text-[#e6d8c5]">
-                        <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-[#134e3a] via-[#d99b26] to-[#f0e2c4] border border-white/20"></span>
-                        <span>Emerald &amp; Cream</span>
-                    </button>
-                    <button data-theme="crimson" class="theme-btn control-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-medium text-[#c9baa7]/60 hover:text-[#e6d8c5]">
-                        <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-[#9e1c24] via-[#4a1219] to-[#f2bc38] border border-white/20"></span>
-                        <span>Crimson Express</span>
-                    </button>
-                    <button data-theme="teal" class="theme-btn control-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-medium text-[#c9baa7]/60 hover:text-[#e6d8c5]">
-                        <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-[#165c66] via-[#a84624] to-[#d48a29] border border-white/20"></span>
-                        <span>Vintage Teal &amp; Ochre</span>
-                    </button>
-                </div>
+        <section class="radio" id="radio" aria-label="Bus Driver radio">
+          <div class="player-action-dock" aria-label="Quick actions">
+            <div class="hero-utility-actions">
+              <button
+                class="hero-action rain-toggle"
+                id="rainToggle"
+                type="button"
+                aria-pressed="false"
+              >
+                <span class="rain-icon" id="rainIcon" aria-hidden="true">🌧️</span>
+                <span id="rainLabel">Baarish?</span>
+              </button>
+              <a
+                class="hero-action chat-quick-link"
+                href="https://chat.whatsapp.com/CZ8Hy4uQxlkGj7vpxxjA9o?s=cl&amp;p=a&amp;iam=2"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg
+                  class="action-icon chat-icon"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.7a8.5 8.5 0 1 1 16.3-3.8Z" />
+                  <path d="M8.5 8.4h.1m3.4 0h.1m3.4 0h.1" />
+                </svg>
+                <span>Live Chat</span>
+              </a>
+              <button
+                class="hero-action share-trigger"
+                id="shareTrigger"
+                type="button"
+              >
+                <svg
+                  class="action-icon whatsapp-icon"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.4-4.9a8.4 8.4 0 1 1 16.1-3.8Z" />
+                  <path d="M8.7 8.3c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.8 1.8c.1.2 0 .4-.1.6l-.6.7c-.2.2-.2.4 0 .6.5.9 1.3 1.6 2.2 2.1.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .4-.2 1.3-.8 1.8-.5.5-1.3.7-2 .6-1.1-.2-2.5-.8-3.9-2-1.6-1.4-2.6-3.1-2.9-4.1-.3-1 .1-1.8.5-2.2Z" />
+                </svg>
+                <span>Share</span>
+              </button>
             </div>
+            <p class="share-status" id="shareStatus" aria-live="polite"></p>
+          </div>
+          <div class="track-area">
+            <img
+              id="cover"
+              class="cover"
+              src="assets/backgrounds/image.png"
+              alt="गाने का कवर"
+            />
+            <div class="track-copy">
+              <p class="now" id="now" aria-live="polite"></p>
+              <p class="track-credit">Credits: YouTube</p>
+              <div class="seek-row">
+                <span id="elapsed">0:00</span>
+                <input
+                  id="seek"
+                  type="range"
+                  min="0"
+                  max="1000"
+                  value="0"
+                  aria-label="गाने में आगे या पीछे जाएँ"
+                />
+                <span id="duration">0:00</span>
+              </div>
+            </div>
+          </div>
+          <div class="player-actions">
+            <button class="sm" id="prev" aria-label="पिछला गाना">&#9198;</button>
+            <button
+              class="play"
+              id="play"
+              aria-label="गाना चलाएँ"
+              aria-pressed="false"
+            >
+              ▶
+            </button>
+            <button class="sm" id="next" aria-label="अगला गाना">&#9197;</button>
+            <div class="volume-control">
+              <div class="volume-popover" id="volumePopover" hidden>
+                <input
+                  id="volumeRange"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="60"
+                  aria-label="आवाज़ का स्तर"
+                />
+              </div>
+              <button
+                class="sm volume-button"
+                id="volToggle"
+                type="button"
+                aria-label="आवाज़ का स्तर बदलें"
+                aria-expanded="false"
+                aria-controls="volumePopover"
+              >
+                🔊
+              </button>
+            </div>
+          </div>
+          <div class="tv hide" id="tv">
+            <iframe
+              id="yt"
+              title="YouTube player"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <p class="msg" id="msg" hidden></p>
         </section>
-    </main>
 
+        <details class="bus-controls-section">
+          <summary class="bus-controls-summary">🚌 Bus Controls</summary>
+          <div class="bus-controls-panel">
+            <div class="bus-controls-heading">
+              <span class="eyebrow">BUS SETTINGS</span>
+              <h2>Road Controls</h2>
+            </div>
+            <div class="bus-controls-main">
+              <button class="bus-control-button bus-play-button" id="busPlayPause" type="button" aria-pressed="true">
+                <span id="busPlayIcon" aria-hidden="true">❚❚</span>
+                <span id="busPlayText">Pause Animation</span>
+              </button>
+              <div class="bus-speed-controls" role="group" aria-label="Bus speed">
+                <button class="bus-control-button" type="button" data-bus-speed="0.55" aria-pressed="false">Slow Cruise</button>
+                <button class="bus-control-button is-active" type="button" data-bus-speed="1.0" aria-pressed="true">Normal</button>
+                <button class="bus-control-button" type="button" data-bus-speed="1.65" aria-pressed="false">Highway Express</button>
+              </div>
+              <div class="bus-toggle-controls">
+                <button class="bus-control-button" id="busHighBeam" type="button" aria-pressed="false">
+                  <span class="bus-control-dot beam-dot" aria-hidden="true"></span>High-Beam
+                </button>
+                <button class="bus-control-button is-active" id="busDust" type="button" aria-pressed="true">
+                  <span class="bus-control-dot dust-dot" aria-hidden="true"></span>Dust &amp; Haze
+                </button>
+              </div>
+            </div>
+            <div class="bus-livery-controls">
+              <span class="bus-livery-label">Bus Livery</span>
+              <div class="bus-livery-options" role="group" aria-label="Bus color theme">
+                <button class="bus-control-button is-active" type="button" data-bus-theme="royal" aria-pressed="true"><span class="livery-swatch royal-swatch" aria-hidden="true"></span>Royal Blue &amp; Gold</button>
+                <button class="bus-control-button" type="button" data-bus-theme="emerald" aria-pressed="false"><span class="livery-swatch emerald-swatch" aria-hidden="true"></span>Emerald &amp; Cream</button>
+                <button class="bus-control-button" type="button" data-bus-theme="crimson" aria-pressed="false"><span class="livery-swatch crimson-swatch" aria-hidden="true"></span>Crimson Express</button>
+                <button class="bus-control-button" type="button" data-bus-theme="teal" aria-pressed="false"><span class="livery-swatch teal-swatch" aria-hidden="true"></span>Vintage Teal &amp; Ochre</button>
+              </div>
+            </div>
+          </div>
+        </details>
+        <p class="quote" id="quote"></p>
+        <section class="about info-section" id="about">
+          <span class="eyebrow">RAASTE LAMBE... GAANE SAATH</span>
+          <h2 id="aboutTitle">
+            Bus Driver — <span>Highway Radio, Rebuilt for the Road</span>
+          </h2>
+          <p>
+            लंबे रास्ते, रात की सवारी और डैशबोर्ड रेडियो की आवाज़—
+            <strong>Bus Driver</strong> सफर के लिए गानों और यादों का साथी है। Playlist
+            जुड़ने पर प्ले दबाइए और सड़क के साथ धुनों का सफर शुरू कीजिए।
+          </p>
+          <div class="feature-row">
+            <article>
+              <b>♫</b>
+              <h3>Highway Radio</h3>
+              <p>लंबे सफर और खुली सड़क के लिए लगातार गाने।</p>
+            </article>
+            <article>
+              <b>📻</b>
+              <h3>Safar Wali Yaadein</h3>
+              <p>रात के रास्तों और डैशबोर्ड रेडियो जैसा सुकून भरा माहौल।</p>
+            </article>
+            <article>
+              <b>◷</b>
+              <h3>Always Open</h3>
+              <p>फ्री सुनिए—कोई account या app install करने की जरूरत नहीं।</p>
+            </article>
+          </div>
+          <h2>सुनना कैसे शुरू करें?</h2>
+          <div class="steps-list">
+            <article>
+              <b>01</b>
+              <p>Player का play button दबाएँ।</p>
+            </article>
+            <article>
+              <b>02</b>
+              <p>Next और previous buttons से playlist में गाना बदलें।</p>
+            </article>
+            <article>
+              <b>03</b>
+              <p>गाने YouTube के embedded player से stream होते हैं।</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="about faq-page info-section" id="faq">
+          <span class="eyebrow">NEED TO KNOW</span>
+          <h2 id="faqTitle">Bus Driver <span>FAQ</span></h2>
+          <p>Player, playlist और सुनने के बारे में कुछ आम सवाल।</p>
+          <details>
+            <summary>Bus Driver क्या है?</summary>
+            <p>
+              लंबे सफर के माहौल के लिए बना radio player, जो सीधे आपके browser में चलता है।
+            </p>
+          </details>
+          <details>
+            <summary>क्या इसे इस्तेमाल करना मुफ्त है?</summary>
+            <p>
+              हाँ। सुनने के लिए account या app की जरूरत नहीं है। गाने YouTube के
+              embedded player से stream होते हैं।
+            </p>
+          </details>
+          <details>
+            <summary>कौन से गाने बजते हैं?</summary>
+            <p>
+              Player में configured YouTube playlist के गाने shuffle पर चलते हैं।
+              गानों के अधिकार उनके labels, composers और performers के पास रहते हैं।
+            </p>
+          </details>
+          <details>
+            <summary>अगला या पिछला गाना कैसे चलाऊँ?</summary>
+            <p>Player के next और previous buttons से playlist में गाना बदल सकते हैं।</p>
+          </details>
+          <details>
+            <summary>गाना नहीं चल रहा—क्या करूँ?</summary>
+            <p>
+              Internet connection देखें और page refresh करें। कुछ YouTube videos embed
+              नहीं हो पाते या playlist private/unavailable हो सकती है। Player पर दिखने
+              वाला error message मदद करेगा।
+            </p>
+          </details>
+          <details>
+            <summary>क्या यह mobile पर काम करता है?</summary>
+            <p>
+              हाँ, modern mobile browsers के लिए responsive है। गाना शुरू करने के लिए
+              play button tap करें।
+            </p>
+          </details>
+          <details>
+            <summary>Change Theme menu के options क्या करते हैं?</summary>
+            <p>
+              हर option related radio theme page खोलता है। इस Bus Driver page पर लौटने
+              के लिए browser का Back button इस्तेमाल करें।
+            </p>
+          </details>
+          <a class="back-to-radio" href="#home">↑ Radio पर वापस जाएँ</a>
+        </section>
+
+        <footer class="site-footer">
+          <a class="site-footer-brand" href="#home">कल फिर से</a>
+          <p class="site-footer-subtitle">Bus Driver · Highway Radio</p>
+          <div class="footer-socials">
+            <a
+              class="social-button whatsapp"
+              href="https://chat.whatsapp.com/CZ8Hy4uQxlkGj7vpxxjA9o?s=cl&amp;p=a&amp;iam=2"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.4-4.9a8.4 8.4 0 1 1 16.1-3.8Z" />
+                <path d="M8.7 8.3c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.8 1.8c.1.2 0 .4-.1.6l-.6.7c-.2.2-.2.4 0 .6.5.9 1.3 1.6 2.2 2.1.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .4-.2 1.3-.8 1.8-.5.5-1.3.7-2 .6-1.1-.2-2.5-.8-3.9-2-1.6-1.4-2.6-3.1-2.9-4.1-.3-1 .1-1.8.5-2.2Z" />
+              </svg>
+              <span>Join Group</span>
+            </a>
+            <a
+              class="social-button instagram"
+              href="https://www.instagram.com/uditanshusiingh?cnvx=b3M2bWVrdzQ1YXZi"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle class="insta-dot" cx="17.7" cy="6.5" r=".8" />
+              </svg>
+              <span>Instagram</span>
+            </a>
+          </div>
+          <p class="site-disclaimer">
+            Disclaimer: Audio plays through YouTube’s embedded player. Nothing is hosted
+            on this site, and all rights stay with the labels, composers and performers.
+            Song credits are put together from film soundtrack listings.
+          </p>
+          <p class="powered-by">Powered By <span>Uditanshu Kumar</span></p>
+          <p class="site-contact">
+            contact:
+            <a href="mailto:uditsingh9939@gmail.com">uditsingh9939@gmail.com</a>
+          </p>
+        </footer>
+      </main>
+    </div>
+    <canvas id="busSceneCanvas" aria-hidden="true"></canvas>
+    <canvas id="rainCanvas" aria-hidden="true"></canvas>
+    <div id="lightningFlashOverlay" aria-hidden="true"></div>
+    <button class="back-to-top" id="backToTop" type="button" aria-label="ऊपर जाएँ" title="ऊपर जाएँ" hidden>↑</button>
+
+    <script src="assets/bus-driver-scene.js"></script>
     <script>
-        /**
-         * ALL NIGHT ON NH 48 - Low-Poly Indian Highway Bus Animation
-         * Pure HTML5 Canvas 2D with multi-layer seamless parallax,
-         * faceted low-poly geometry, truck-art bus details, and particle dust.
-         */
+      /* ====== यहाँ अपनी सेटिंग बदलो ====== */
+      const PLAYLIST_ID = "PLAYLIST_ID"; // Bus Driver YouTube playlist baad mein add karein
+      /* =================================== */
 
-        const canvas = document.getElementById('sceneCanvas');
-        const ctx = canvas.getContext('2d');
-        const container = document.getElementById('canvas-container');
+      const $ = (s) => document.querySelector(s);
+      const backToTop = $("#backToTop");
+      window.addEventListener("scroll", () => {
+        backToTop.hidden = window.scrollY < 320;
+      }, { passive: true });
+      backToTop.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      const store = {
+        get(k, d) {
+          try {
+            const v = localStorage.getItem("ctr_" + k);
+            return v === null ? d : JSON.parse(v);
+          } catch (e) {
+            return d;
+          }
+        },
+        set(k, v) {
+          try {
+            localStorage.setItem("ctr_" + k, JSON.stringify(v));
+          } catch (e) {}
+        },
+      };
+      let player = null,
+        ready = false,
+        started = false,
+        unavailableSkips = 0,
+        vol = store.get("vol", 60);
+      const configured = !PLAYLIST_ID.startsWith("PLAYLIST_ID");
 
-        // Animation State
-        const state = {
-            playing: true,
-            speedMultiplier: 1.0,
-            highBeam: false,
-            showDust: true,
-            theme: 'royal',
-            time: 0,
-            distance: 0,
-            width: 1200,
-            height: 600
-        };
+      function say(t) {
+        const m = $("#msg");
+        m.textContent = t;
+        m.hidden = !t;
+      }
+      function setOn(on) {
+        $("#radio").classList.toggle("on", on);
+        $("#play").textContent = on ? "⏸" : "▶";
+        $("#play").setAttribute("aria-label", on ? "गाना रोकें" : "गाना चलाएँ");
+        $("#play").setAttribute("aria-pressed", on ? "true" : "false");
+      }
 
-        // 4 Distinct Indian Highway Bus Livery Themes
-        const BUS_THEMES = {
-            royal: {
-                upperBody: '#1a2b5c',
-                roofTrim: '#e8b339',
-                roofAccent: '#b8252a',
-                spoiler: '#e8b339',
-                lowerBase: '#132047',
-                panels: ['#b8252a', '#e8b339', '#233b7a', '#8f1b20', '#d99e26', '#b8252a', '#1b2f66', '#e8b339', '#a62025', '#1d336e', '#e8b339'],
-                beltBg: '#e8b339',
-                beltZigzag: '#8f1b20',
-                doorBg: '#e8b339',
-                doorStroke: '#73171b',
-                driverFrame: '#e8b339',
-                valances: ['#e8b339', '#f2e0b6', '#b8252a', '#e8b339', '#f2e0b6', '#b8252a', '#e8b339'],
-                cabinGlowTop: '#6b4728',
-                cabinGlowBot: '#382214',
-                windowFrame: '#f2e2c4'
+      if (location.protocol === "file:") {
+        say("Error 153 से बचने के लिए इसे file की तरह मत खोलो। localhost या Vercel लिंक से खोलो।");
+      }
+      if (configured) {
+        const origin = location.protocol.startsWith("http")
+          ? "&origin=" + encodeURIComponent(location.origin)
+          : "";
+        $("#yt").src =
+          "https://www.youtube.com/embed/videoseries?list=" +
+          encodeURIComponent(PLAYLIST_ID) +
+          "&enablejsapi=1&playsinline=1&rel=0&modestbranding=1" +
+          origin;
+        const s = document.createElement("script");
+        s.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(s);
+      } else {
+        say("Bus Driver playlist baad mein add hogi.");
+      }
+
+      const ERR = {
+        2: "लिंक/ID गलत है।",
+        5: "प्लेयर में गड़बड़ी हुई, पेज रीफ्रेश करो।",
+        100: "प्लेलिस्ट या वीडियो नहीं मिला। ID अधूरी हो सकती है या प्लेलिस्ट Private है।",
+        101: "इस वीडियो के मालिक ने एम्बेड बंद रखा है।",
+        150: "इस वीडियो के मालिक ने एम्बेड बंद रखा है।",
+        153: "YouTube को पेज का referrer नहीं मिला। Incognito में, बिना extensions के खोलकर देखो।",
+      };
+
+      window.onYouTubeIframeAPIReady = function () {
+        player = new YT.Player("yt", {
+          events: {
+            onReady: () => {
+              ready = true;
+              player.setVolume(vol);
+              mediaUpdate();
             },
-            emerald: {
-                upperBody: '#14523d',
-                roofTrim: '#f0e2c4',
-                roofAccent: '#d99b26',
-                spoiler: '#d99b26',
-                lowerBase: '#0e3b2c',
-                panels: ['#f0e2c4', '#d99b26', '#1c6b50', '#b54928', '#e6c26e', '#f0e2c4', '#165741', '#d99b26', '#b54928', '#14523d', '#f0e2c4'],
-                beltBg: '#f0e2c4',
-                beltZigzag: '#b54928',
-                doorBg: '#d99b26',
-                doorStroke: '#0d3628',
-                driverFrame: '#d99b26',
-                valances: ['#f0e2c4', '#d99b26', '#b54928', '#f0e2c4', '#d99b26', '#1c6b50', '#f0e2c4'],
-                cabinGlowTop: '#634829',
-                cabinGlowBot: '#302113',
-                windowFrame: '#f0e2c4'
+            onStateChange: (e) => {
+              const st = e.data;
+              if (st === YT.PlayerState.PLAYING) {
+                unavailableSkips = 0;
+                say("");
+                setOn(true);
+                mediaUpdate();
+                const t = player.getVideoData().title;
+                if (t) $("#now").textContent = t;
+              } else if (st === YT.PlayerState.PAUSED) {
+                setOn(false);
+              }
             },
-            crimson: {
-                upperBody: '#9e1c24',
-                roofTrim: '#f2bc38',
-                roofAccent: '#f5ebd6',
-                spoiler: '#f2bc38',
-                lowerBase: '#591117',
-                panels: ['#f2bc38', '#4a1219', '#c42731', '#f5ebd6', '#d99a26', '#4a1219', '#8a171e', '#f2bc38', '#c42731', '#591117', '#f2bc38'],
-                beltBg: '#f2bc38',
-                beltZigzag: '#4a1219',
-                doorBg: '#f2bc38',
-                doorStroke: '#4a1219',
-                driverFrame: '#f2bc38',
-                valances: ['#f2bc38', '#f5ebd6', '#4a1219', '#f2bc38', '#f5ebd6', '#4a1219', '#f2bc38'],
-                cabinGlowTop: '#6e4326',
-                cabinGlowBot: '#381e12',
-                windowFrame: '#f5ebd6'
+            onError: (e) => {
+              const playlist = player.getPlaylist();
+              const canSkip = [100, 101, 150].includes(e.data);
+              if (
+                canSkip &&
+                playlist &&
+                playlist.length > 1 &&
+                unavailableSkips < playlist.length
+              ) {
+                unavailableSkips++;
+                say("यह गाना उपलब्ध नहीं है। अगला गाना चला रहे हैं…");
+                try {
+                  player.nextVideo();
+                } catch (error) {
+                  say("Error " + e.data + ": " + (ERR[e.data] || "कुछ गड़बड़ हुई।"));
+                }
+              } else {
+                say("Error " + e.data + ": " + (ERR[e.data] || "कुछ गड़बड़ हुई।"));
+              }
             },
-            teal: {
-                upperBody: '#165c66',
-                roofTrim: '#d48a29',
-                roofAccent: '#ede0c8',
-                spoiler: '#d48a29',
-                lowerBase: '#10434a',
-                panels: ['#d48a29', '#a84624', '#1f7885', '#ede0c8', '#c97b22', '#a84624', '#155661', '#d48a29', '#a84624', '#165c66', '#d48a29'],
-                beltBg: '#ede0c8',
-                beltZigzag: '#a84624',
-                doorBg: '#d48a29',
-                doorStroke: '#0e3c42',
-                driverFrame: '#d48a29',
-                valances: ['#d48a29', '#ede0c8', '#a84624', '#d48a29', '#ede0c8', '#1f7885', '#d48a29'],
-                cabinGlowTop: '#63472b',
-                cabinGlowBot: '#2e2014',
-                windowFrame: '#ede0c8'
-            }
+          },
+        });
+      };
+
+      $("#play").onclick = () => {
+        if (!configured) {
+          say("Bus Driver playlist baad mein add hogi.");
+          return;
+        }
+        if (!ready) {
+          say("रेडियो गरम हो रहा है, एक सेकंड रुको।");
+          return;
+        }
+        say("");
+        const st = player.getPlayerState();
+        if (st === YT.PlayerState.PLAYING) {
+          player.pauseVideo();
+          return;
+        }
+        if (!started) {
+          started = true;
+          player.setLoop(true);
+          player.setShuffle(true);
+          player.playVideoAt(0);
+        } else {
+          player.playVideo();
+        }
+      };
+      $("#next").onclick = () => {
+        if (ready && started) {
+          player.nextVideo();
+        }
+      };
+      $("#prev").onclick = () => {
+        if (ready && started) {
+          player.previousVideo();
+        }
+      };
+      $("#seek").oninput = (e) => {
+        if (!ready || !started) return;
+        const duration = player.getDuration() || 0;
+        if (duration) player.seekTo((+e.target.value / 1000) * duration, true);
+      };
+
+      const quotes = [
+        "रात लंबी हो तो गाने साथ चलते हैं।",
+        "सड़क अपनी, सफर अपना, रेडियो पूरा तेज़।",
+        "ढाबे की चाय और पुराना गाना—सफर यादगार।",
+        "अगला मोड़ यादों वाला है, गाना बदलना मत।",
+        "खिड़की से हवा, रेडियो में धुन—बस इतना ही काफी।",
+        "रास्ता चाहे सौ मील, गाना अपना साथ निभाए।",
+        "हाईवे की रातें और रेडियो की आवाज़... सफर चलता रहे।",
+        "सवारी आराम से, पहले गाना पूरा होने दो।",
+        "रात भर चलना है, गाने साथ रखना।",
+        "सड़क के हर मोड़ की अपनी कहानी होती है।",
+        "इंजन की घरघराहट, और साथ में अपना पसंदीदा गाना।",
+        "लंबे सफर में रेडियो ही सबसे पुराना साथी है।"
+      ];
+      let qi = 0;
+      const q = $("#quote");
+      q.textContent = quotes[0];
+      setInterval(() => {
+        q.classList.add("f");
+        setTimeout(() => {
+          qi = (qi + 1) % quotes.length;
+          q.textContent = quotes[qi];
+          q.classList.remove("f");
+        }, 500);
+      }, 7000);
+
+      let muted = false;
+      function setMuted(on) {
+        muted = on;
+        if (ready && player) muted ? player.mute() : player.unMute();
+        $("#volToggle").textContent = muted ? "🔇" : "🔊";
+        $("#volToggle").setAttribute("aria-pressed", muted ? "true" : "false");
+        $("#volToggle").setAttribute("aria-label", muted ? "आवाज़ अनम्यूट करें" : "आवाज़ का स्तर बदलें");
+      }
+      function setVolume(value) {
+        vol = Math.max(0, Math.min(100, Number(value) || 0));
+        store.set("vol", vol);
+        $("#volumeRange").value = String(vol);
+        if (ready && player) {
+          player.setVolume(vol);
+          if (vol === 0) player.mute(); else player.unMute();
+        }
+        muted = vol === 0;
+        $("#volToggle").textContent = muted ? "🔇" : "🔊";
+        $("#volToggle").setAttribute("aria-pressed", muted ? "true" : "false");
+      }
+      const volumePopover = $("#volumePopover");
+      const volumeButton = $("#volToggle");
+      const volumeRange = $("#volumeRange");
+      volumeRange.value = String(vol);
+      volumeButton.onclick = () => {
+        volumePopover.hidden = !volumePopover.hidden;
+        volumeButton.setAttribute("aria-expanded", String(!volumePopover.hidden));
+      };
+      volumeRange.oninput = (e) => setVolume(e.target.value);
+      document.addEventListener("pointerdown", (e) => {
+        if (!e.target.closest(".volume-control")) {
+          volumePopover.hidden = true;
+          volumeButton.setAttribute("aria-expanded", "false");
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !volumePopover.hidden) {
+          volumePopover.hidden = true;
+          volumeButton.setAttribute("aria-expanded", "false");
+          volumeButton.focus();
+        }
+      });
+
+      const rainCanvas = $("#rainCanvas");
+      const rainCtx = rainCanvas.getContext("2d");
+      const flashOverlay = $("#lightningFlashOverlay");
+      let rainContext = null, rainGain = null;
+      let rainActive = false, rainFrame = null, lightningTimer = null;
+      let drops = [], splashes = [], rainWidth = 0, rainHeight = 0;
+
+      function resizeRainCanvas() {
+        rainWidth = window.innerWidth;
+        rainHeight = window.innerHeight;
+        rainCanvas.width = rainWidth;
+        rainCanvas.height = rainHeight;
+      }
+      window.addEventListener("resize", resizeRainCanvas, { passive: true });
+      resizeRainCanvas();
+
+      class RainDrop {
+        constructor(randomY = true) { this.reset(randomY); }
+        reset(randomY) {
+          this.x = Math.random() * (rainWidth + 200) - 100;
+          this.y = randomY ? Math.random() * rainHeight : -20 - Math.random() * 50;
+          this.depth = Math.random() * 0.8 + 0.2;
+          this.speed = (18 + Math.random() * 10) * this.depth;
+          this.length = (15 + Math.random() * 15) * this.depth;
+          this.wind = -2.5 * this.depth;
+          this.alpha = 0.2 + this.depth * 0.45;
+          this.width = 0.8 + this.depth * 1.1;
+        }
+        update() {
+          this.x += this.wind;
+          this.y += this.speed;
+          if (this.y > rainHeight - 30) {
+            if (Math.random() < 0.35 && splashes.length < 120) splashes.push(new RainSplash(this.x, rainHeight - 10, this.depth));
+            this.reset(false);
+          }
+        }
+        draw() {
+          rainCtx.beginPath();
+          rainCtx.moveTo(this.x, this.y);
+          rainCtx.lineTo(this.x + this.wind * 1.5, this.y + this.length);
+          rainCtx.strokeStyle = `rgba(180, 215, 255, ${this.alpha})`;
+          rainCtx.lineWidth = this.width;
+          rainCtx.stroke();
+        }
+      }
+
+      class RainSplash {
+        constructor(x, y, depth) {
+          this.x = x; this.y = y; this.depth = depth;
+          this.vx = (Math.random() - 0.5) * 4 * depth;
+          this.vy = -(1.5 + Math.random() * 3) * depth;
+          this.life = 1;
+          this.decay = 0.08 + Math.random() * 0.06;
+          this.radius = (1.2 + Math.random() * 1.5) * depth;
+        }
+        update() { this.x += this.vx; this.y += this.vy; this.vy += 0.25; this.life -= this.decay; }
+        draw() {
+          if (this.life <= 0) return;
+          rainCtx.beginPath(); rainCtx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+          rainCtx.fillStyle = `rgba(195, 225, 255, ${this.life * 0.5})`;
+          rainCtx.fill();
+        }
+      }
+
+      function drawLightning() {
+        const startX = Math.random() * rainWidth * 0.8 + rainWidth * 0.1;
+        const endX = startX + (Math.random() - 0.5) * 200;
+        rainCtx.save();
+        rainCtx.strokeStyle = "rgba(240,248,255,.95)";
+        rainCtx.lineWidth = 3.5;
+        rainCtx.shadowColor = "rgba(147,197,253,1)";
+        rainCtx.shadowBlur = 18;
+        rainCtx.beginPath();
+        rainCtx.moveTo(startX, 0);
+        const steps = 14 + Math.floor(Math.random() * 8);
+        for (let i = 0; i < steps; i++) {
+          const t = (i + 1) / steps;
+          const x = startX + (endX - startX) * t + (Math.random() - 0.5) * 70;
+          const y = rainHeight * 0.7 * t;
+          rainCtx.lineTo(x, y);
+          if (Math.random() < 0.4 && i < steps - 2) {
+            rainCtx.moveTo(x, y); rainCtx.lineTo(x + (Math.random() - 0.5) * 90, y + 30 + Math.random() * 40); rainCtx.moveTo(x, y);
+          }
+        }
+        rainCtx.stroke(); rainCtx.restore();
+        flashOverlay.style.opacity = String(0.35 + Math.random() * 0.25);
+        setTimeout(() => { flashOverlay.style.opacity = "0"; }, 110);
+        if (rainContext) {
+          try {
+            const now = rainContext.currentTime;
+            const osc = rainContext.createOscillator();
+            const rumbleGain = rainContext.createGain();
+            const rumbleFilter = rainContext.createBiquadFilter();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(80, now);
+            osc.frequency.exponentialRampToValueAtTime(25, now + 2.5);
+            rumbleFilter.type = "lowpass";
+            rumbleFilter.frequency.setValueAtTime(160, now);
+            rumbleFilter.frequency.linearRampToValueAtTime(60, now + 2.5);
+            rumbleGain.gain.setValueAtTime(0.01, now);
+            rumbleGain.gain.linearRampToValueAtTime(0.16, now + 0.12);
+            rumbleGain.gain.exponentialRampToValueAtTime(0.001, now + 3);
+            osc.connect(rumbleFilter);
+            rumbleFilter.connect(rumbleGain);
+            rumbleGain.connect(rainContext.destination);
+            osc.start(now);
+            osc.stop(now + 3.1);
+
+            const crackBuffer = rainContext.createBuffer(1, Math.floor(rainContext.sampleRate * 2.2), rainContext.sampleRate);
+            const crackData = crackBuffer.getChannelData(0);
+            for (let i = 0; i < crackData.length; i++) crackData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (rainContext.sampleRate * 0.6));
+            const crackSource = rainContext.createBufferSource();
+            crackSource.buffer = crackBuffer;
+            const crackFilter = rainContext.createBiquadFilter();
+            crackFilter.type = "bandpass";
+            crackFilter.frequency.setValueAtTime(320, now);
+            crackFilter.Q.value = 1.8;
+            const crackGain = rainContext.createGain();
+            crackGain.gain.setValueAtTime(0.12, now);
+            crackGain.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+            crackSource.connect(crackFilter);
+            crackFilter.connect(crackGain);
+            crackGain.connect(rainContext.destination);
+            crackSource.start(now + 0.05);
+          } catch (e) {}
+        }
+        lightningTimer = setTimeout(triggerLightning, 5000 + Math.random() * 9000);
+      }
+      function triggerLightning() { if (rainActive) drawLightning(); }
+
+      function animateRain() {
+        if (!rainActive) return;
+        rainCtx.clearRect(0, 0, rainWidth, rainHeight);
+        for (const drop of drops) { drop.update(); drop.draw(); }
+        for (let i = splashes.length - 1; i >= 0; i--) {
+          splashes[i].update(); splashes[i].draw();
+          if (splashes[i].life <= 0) splashes.splice(i, 1);
+        }
+        rainFrame = requestAnimationFrame(animateRain);
+      }
+
+      function startRainVisuals() {
+        rainActive = true;
+        drops = Array.from({ length: Math.min(300, Math.floor(rainWidth * 0.25)) }, () => new RainDrop());
+        splashes = [];
+        rainCanvas.classList.add("active");
+        animateRain();
+        clearTimeout(lightningTimer);
+        lightningTimer = setTimeout(triggerLightning, 800);
+      }
+
+      function stopRainVisuals() {
+        rainActive = false;
+        rainCanvas.classList.remove("active");
+        flashOverlay.style.opacity = "0";
+        clearTimeout(lightningTimer);
+        if (rainFrame) cancelAnimationFrame(rainFrame);
+        rainCtx.clearRect(0, 0, rainWidth, rainHeight);
+      }
+
+      $("#rainToggle").onclick = async () => {
+        const on = $("#rainToggle").getAttribute("aria-pressed") !== "true";
+        if (!rainGain) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            try {
+              rainContext = new AudioContextClass();
+              const length = rainContext.sampleRate * 3;
+              const buffer = rainContext.createBuffer(1, length, rainContext.sampleRate);
+              const channel = buffer.getChannelData(0);
+              for (let i = 0; i < length; i++) channel[i] = Math.random() * 2 - 1;
+              const source = rainContext.createBufferSource();
+              source.buffer = buffer;
+              source.loop = true;
+              const high = rainContext.createBiquadFilter();
+              high.type = "highpass";
+              high.frequency.value = 450;
+              const low = rainContext.createBiquadFilter();
+              low.type = "lowpass";
+              low.frequency.value = 4200;
+              rainGain = rainContext.createGain();
+              rainGain.gain.value = 0;
+              source.connect(high);
+              high.connect(low);
+              low.connect(rainGain);
+              rainGain.connect(rainContext.destination);
+              source.start();
+            } catch (e) { rainContext = null; rainGain = null; }
+          }
+        }
+        if (rainContext?.state === "suspended") await rainContext.resume();
+        if (rainGain && rainContext) rainGain.gain.setTargetAtTime(on ? 0.09 : 0, rainContext.currentTime, 0.25);
+        $("#rainToggle").setAttribute("aria-pressed", on ? "true" : "false");
+        $("#rainToggle").classList.toggle("active", on);
+        $("#rainIcon").textContent = on ? "⚡" : "🌧️";
+        $("#rainLabel").textContent = on ? "Sirf Gaane" : "Baarish?";
+        if (on) startRainVisuals(); else stopRainVisuals();
+      };
+
+      const supportDialog = $("#supportDialog");
+      const openSupportDialog = () => {
+        if (!supportDialog.open) supportDialog.showModal();
+      };
+      $("#supportTrigger").onclick = openSupportDialog;
+      $("#supportClose").onclick = () => supportDialog.close();
+      $("#supportDismiss").onclick = () => supportDialog.close();
+      supportDialog.addEventListener("click", (e) => {
+        if (e.target === supportDialog) supportDialog.close();
+      });
+      openSupportDialog();
+      window.setInterval(openSupportDialog, 60000);
+
+      $("#shareTrigger").onclick = async () => {
+        const shareData = { title: document.title, text: "Bus Driver — Raaste lambe, gaane saath.", url: location.href };
+        try {
+          if (navigator.share) await navigator.share(shareData);
+          else if (navigator.clipboard) await navigator.clipboard.writeText(location.href);
+          else throw new Error("Share unavailable");
+          $("#shareStatus").textContent = navigator.share ? "Share menu khul gaya." : "Link copy ho gaya.";
+        } catch (error) {
+          if (error.name !== "AbortError") $("#shareStatus").textContent = "Link share nahi ho paaya.";
+        }
+        setTimeout(() => { $("#shareStatus").textContent = ""; }, 2500);
+      };
+
+      /* ===== लॉक स्क्रीन कंट्रोल (Media Session) ===== */
+      function mediaUpdate() {
+        if (!player || !player.getVideoData) return;
+        const d = player.getVideoData();
+        if (!d) return;
+        if (d.title) $("#now").textContent = d.title;
+        if (!d.video_id) return;
+        const art = "https://i.ytimg.com/vi/" + d.video_id + "/hqdefault.jpg";
+        const c = $("#cover");
+        c.src = art;
+        c.hidden = false;
+        if ("mediaSession" in navigator) {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: d.title || "Bus Driver",
+            artist: "Bus Driver",
+            artwork: [{ src: art, sizes: "480x360", type: "image/jpeg" }],
+          });
+        }
+      }
+      setInterval(() => {
+        if (!ready) return;
+        const current = Math.floor(started ? player.getCurrentTime() || 0 : 0);
+        const duration = Math.floor(started ? player.getDuration() || 0 : 0);
+        const stamp = (n) => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
+        $("#elapsed").textContent = stamp(current);
+        $("#duration").textContent = stamp(duration);
+        $("#seek").value = duration ? Math.round((current / duration) * 1000) : 0;
+      }, 1000);
+      if ("mediaSession" in navigator) {
+        const acts = {
+          play: () => player && player.playVideo(),
+          pause: () => player && player.pauseVideo(),
+          nexttrack: () => $("#next").click(),
+          previoustrack: () => $("#prev").click(),
         };
-
-        // Logical coordinate system (1200 x 568) scaled smoothly to any container size
-        const LOGICAL_W = 1200;
-        const LOGICAL_H = 568;
-        const ROAD_Y = 418;
-        const ROAD_H = 68;
-
-        // Dust particles array
-        const dustParticles = [];
-
-        // Pre-generated procedural low-poly world elements for seamless wrapping
-        const world = {
-            clouds: [],
-            farHills: [],
-            midHills: [],
-            trees: [],
-            rocks: [],
-            milestones: [],
-            fgElements: []
-        };
-
-        // Initialize procedural low-poly scenery
-        function initWorld() {
-            // 1. Faceted Low-Poly Clouds (drifting across the top sky)
-            world.clouds = [
-                { x: 0, y: 0, w: 420, h: 165, shade: 0 },
-                { x: 340, y: -10, w: 480, h: 180, shade: 1 },
-                { x: 760, y: 5, w: 460, h: 155, shade: 0 },
-                { x: 1120, y: -5, w: 440, h: 170, shade: 2 }
-            ];
-
-            // 2. Distant Low-Poly Hills (warm ochre & deep brown)
-            world.farHills = [
-                { x: 0, w: 420, h: 185, peakOffset: 0.35, colorL: '#6e4926', colorR: '#422915', colorMid: '#57371c' },
-                { x: 360, w: 380, h: 145, peakOffset: 0.55, colorL: '#593a1f', colorR: '#362111', colorMid: '#472d17' },
-                { x: 690, w: 460, h: 195, peakOffset: 0.45, colorL: '#634122', colorR: '#3a2413', colorMid: '#4f331a' },
-                { x: 1080, w: 400, h: 160, peakOffset: 0.5, colorL: '#52341b', colorR: '#2e1c0e', colorMid: '#402814' }
-            ];
-
-            // 3. Darker Mid-Distant Ridge
-            world.midHills = [
-                { x: 120, w: 340, h: 95, colorL: '#3d2515', colorR: '#24140b' },
-                { x: 520, w: 420, h: 115, colorL: '#331f11', colorR: '#1e1109' },
-                { x: 960, w: 380, h: 100, colorL: '#3b2414', colorR: '#22130a' }
-            ];
-
-            // 4. Midground Acacia Trees
-            world.trees = [
-                { x: 180, scale: 0.95 },
-                { x: 540, scale: 0.78 },
-                { x: 890, scale: 1.05 },
-                { x: 1140, scale: 0.88 },
-                { x: 1420, scale: 1.12 }
-            ];
-
-            // 5. Roadside Low-Poly Rocks & Bushes
-            world.rocks = [
-                { x: 110, w: 58, h: 30, type: 'rock' },
-                { x: 340, w: 42, h: 24, type: 'bush' },
-                { x: 620, w: 72, h: 36, type: 'rock' },
-                { x: 980, w: 64, h: 32, type: 'bush' },
-                { x: 1100, w: 80, h: 38, type: 'rock' },
-                { x: 1350, w: 50, h: 26, type: 'rock' }
-            ];
-
-            // 6. NH 48 Milestones
-            world.milestones = [
-                { x: 420, km: '148' },
-                { x: 1180, km: '147' }
-            ];
-
-            // 7. Foreground fast-scrolling silhouettes (bottom edge)
-            world.fgElements = [
-                { x: 150, w: 120, h: 42, type: 'rock' },
-                { x: 430, w: 48, h: 28, type: 'grass' },
-                { x: 760, w: 62, h: 38, type: 'grass' },
-                { x: 1020, w: 95, h: 34, type: 'rock' },
-                { x: 1320, w: 55, h: 30, type: 'grass' }
-            ];
+        for (const k in acts) {
+          try {
+            navigator.mediaSession.setActionHandler(k, acts[k]);
+          } catch (e) {}
         }
+      }
 
-        // Resize canvas for crisp Retina/HiDPI rendering
-        function resizeCanvas() {
-            const rect = container.getBoundingClientRect();
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            canvas.width = rect.width * dpr;
-            canvas.height = rect.height * dpr;
-            state.width = canvas.width;
-            state.height = canvas.height;
+      /* ===== कीबोर्ड ===== */
+      document.addEventListener("keydown", (e) => {
+        const tag = e.target.tagName;
+        if (tag === "INPUT" || tag === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.code === "Space") {
+          if (tag === "BUTTON") return;
+          e.preventDefault();
+          $("#play").click();
+        } else if (e.code === "ArrowRight") $("#next").click();
+        else if (e.code === "ArrowLeft") $("#prev").click();
+        else if (e.code === "ArrowUp" || e.code === "ArrowDown") {
+          e.preventDefault();
+          setVolume(vol + (e.code === "ArrowUp" ? 5 : -5));
+        } else if (e.key === "m" || e.key === "M") {
+          setMuted(!muted);
         }
-
-        // Helper: Draw a filled polygon from array of [x, y] points
-        function drawPoly(points, fillStyle, strokeStyle = null, lineWidth = 1) {
-            ctx.beginPath();
-            ctx.moveTo(points[0][0], points[0][1]);
-            for (let i = 1; i < points.length; i++) {
-                ctx.lineTo(points[i][0], points[i][1]);
-            }
-            ctx.closePath();
-            if (fillStyle) {
-                ctx.fillStyle = fillStyle;
-                ctx.fill();
-            }
-            if (strokeStyle) {
-                ctx.strokeStyle = strokeStyle;
-                ctx.lineWidth = lineWidth;
-                ctx.stroke();
-            }
-        }
-
-        // --- LAYER 1: SKY & FACETED CLOUDS ---
-        function drawSky() {
-            const skyGrad = ctx.createLinearGradient(0, 0, 0, ROAD_Y);
-            skyGrad.addColorStop(0, '#1e1612');
-            skyGrad.addColorStop(0.45, '#47342b');
-            skyGrad.addColorStop(0.78, '#6e5244');
-            skyGrad.addColorStop(1, '#4a3222');
-            ctx.fillStyle = skyGrad;
-            ctx.fillRect(0, 0, LOGICAL_W, ROAD_Y);
-
-            // Subtle warm atmospheric glow behind the hills
-            const horizonGlow = ctx.createRadialGradient(LOGICAL_W * 0.72, ROAD_Y - 120, 20, LOGICAL_W * 0.72, ROAD_Y - 120, 420);
-            horizonGlow.addColorStop(0, 'rgba(186, 134, 96, 0.22)');
-            horizonGlow.addColorStop(1, 'rgba(186, 134, 96, 0)');
-            ctx.fillStyle = horizonGlow;
-            ctx.fillRect(0, 0, LOGICAL_W, ROAD_Y);
-
-            // Drifting Low-Poly Cloud Formations
-            const cloudWrap = 1560;
-            const cloudOffset = (state.distance * 0.045) % cloudWrap;
-
-            world.clouds.forEach(c => {
-                let cx = ((c.x - cloudOffset) % cloudWrap + cloudWrap) % cloudWrap - 360;
-                drawLowPolyCloud(cx, c.y, c.w, c.h, c.shade);
-            });
-        }
-
-        function drawLowPolyCloud(x, y, w, h, shade) {
-            const palettes = [
-                ['#2c221d', '#3b2e27', '#4d3c33', '#231b17'],
-                ['#332721', '#45362e', '#57453b', '#281f1a'],
-                ['#281f1b', '#382b24', '#4a3930', '#1f1714']
-            ];
-            const p = palettes[shade % palettes.length];
-
-            // Faceted cloud triangles hanging from top
-            drawPoly([[x, y], [x + w * 0.3, y], [x + w * 0.18, y + h * 0.72]], p[0]);
-            drawPoly([[x + w * 0.3, y], [x + w * 0.58, y], [x + w * 0.44, y + h * 0.92]], p[1]);
-            drawPoly([[x + w * 0.3, y], [x + w * 0.18, y + h * 0.72], [x + w * 0.44, y + h * 0.92]], p[2]);
-            drawPoly([[x + w * 0.58, y], [x + w * 0.85, y], [x + w * 0.72, y + h * 0.82]], p[0]);
-            drawPoly([[x + w * 0.58, y], [x + w * 0.44, y + h * 0.92], [x + w * 0.72, y + h * 0.82]], p[3]);
-            drawPoly([[x + w * 0.85, y], [x + w, y], [x + w * 0.72, y + h * 0.82]], p[1]);
-            drawPoly([[x + w * 0.18, y + h * 0.72], [x + w * 0.44, y + h * 0.92], [x + w * 0.32, y + h]], p[3]);
-            drawPoly([[x + w * 0.44, y + h * 0.92], [x + w * 0.72, y + h * 0.82], [x + w * 0.62, y + h * 0.96]], p[2]);
-        }
-
-        // --- LAYER 2: DISTANT LOW-POLY HILLS ---
-        function drawHills() {
-            const farWrap = 1480;
-            const farOffset = (state.distance * 0.14) % farWrap;
-
-            world.farHills.forEach(h => {
-                let hx = ((h.x - farOffset) % farWrap + farWrap) % farWrap - 360;
-                const baseY = ROAD_Y - 32;
-                const peakX = hx + h.w * h.peakOffset;
-                const peakY = baseY - h.h;
-
-                // Left sunlit facet
-                drawPoly([[hx, baseY], [peakX, peakY], [hx + h.w * 0.48, baseY]], h.colorL);
-                // Mid facet
-                drawPoly([[peakX, peakY], [hx + h.w * 0.72, baseY - h.h * 0.45], [hx + h.w * 0.48, baseY]], h.colorMid);
-                // Right shadowed facet
-                drawPoly([[peakX, peakY], [hx + h.w, baseY], [hx + h.w * 0.72, baseY - h.h * 0.45]], h.colorR);
-                drawPoly([[hx + h.w * 0.48, baseY], [hx + h.w * 0.72, baseY - h.h * 0.45], [hx + h.w, baseY]], '#2d1b0e');
-            });
-
-            // Darker mid-distant ridge
-            const midWrap = 1380;
-            const midOffset = (state.distance * 0.24) % midWrap;
-            world.midHills.forEach(h => {
-                let hx = ((h.x - midOffset) % midWrap + midWrap) % midWrap - 300;
-                const baseY = ROAD_Y - 22;
-                drawPoly([[hx, baseY], [hx + h.w * 0.42, baseY - h.h], [hx + h.w * 0.6, baseY]], h.colorL);
-                drawPoly([[hx + h.w * 0.42, baseY - h.h], [hx + h.w, baseY], [hx + h.w * 0.6, baseY]], h.colorR);
-            });
-
-            // Ground shoulder strip between hills and highway
-            const groundGrad = ctx.createLinearGradient(0, ROAD_Y - 38, 0, ROAD_Y);
-            groundGrad.addColorStop(0, '#4f351e');
-            groundGrad.addColorStop(1, '#332113');
-            ctx.fillStyle = groundGrad;
-            ctx.fillRect(0, ROAD_Y - 38, LOGICAL_W, 38);
-        }
-
-        // --- LAYER 3: MIDGROUND TREES, ROCKS & MILESTONES ---
-        function drawMidground() {
-            const wrap = 1600;
-            const offset = (state.distance * 0.52) % wrap;
-
-            // Acacia Trees
-            world.trees.forEach(t => {
-                let tx = ((t.x - offset) % wrap + wrap) % wrap - 200;
-                drawAcaciaTree(tx, ROAD_Y - 22, t.scale);
-            });
-
-            // Rocks & Bushes
-            const rockOffset = (state.distance * 0.65) % wrap;
-            world.rocks.forEach(r => {
-                let rx = ((r.x - rockOffset) % wrap + wrap) % wrap - 150;
-                if (r.type === 'rock') {
-                    drawLowPolyRock(rx, ROAD_Y - 8, r.w, r.h, '#4a3522', '#2b1e13');
-                } else {
-                    drawLowPolyRock(rx, ROAD_Y - 10, r.w, r.h, '#4d471d', '#2b2810');
-                }
-            });
-
-            // NH 48 Milestones
-            const mileWrap = 1800;
-            const mileOffset = (state.distance * 0.78) % mileWrap;
-            world.milestones.forEach(m => {
-                let mx = ((m.x - mileOffset) % mileWrap + mileWrap) % mileWrap - 100;
-                drawMilestone(mx, ROAD_Y - 4, m.km);
-            });
-        }
-
-        function drawAcaciaTree(x, y, s) {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.scale(s, s);
-
-            // Trunk & branches
-            drawPoly([[-5, 0], [-2, -55], [4, -55], [6, 0]], '#291a10');
-            drawPoly([[-1, -42], [-22, -62], [-18, -65], [2, -46]], '#291a10');
-            drawPoly([[2, -45], [24, -64], [20, -67], [-1, -48]], '#21140c');
-
-            // Low-poly umbrella canopy
-            drawPoly([[-46, -62], [-18, -86], [12, -88], [48, -64], [26, -54], [-28, -54]], '#4d4a1b');
-            drawPoly([[-46, -62], [-18, -86], [-6, -62]], '#666124');
-            drawPoly([[-18, -86], [12, -88], [18, -64], [-6, -62]], '#595520');
-            drawPoly([[12, -88], [48, -64], [18, -64]], '#3d3a15');
-            drawPoly([[-28, -54], [-6, -62], [18, -64], [26, -54]], '#2b290f');
-
-            ctx.restore();
-        }
-
-        function drawLowPolyRock(x, y, w, h, colorLight, colorDark) {
-            drawPoly([[x, y], [x + w * 0.35, y - h], [x + w * 0.55, y]], colorLight);
-            drawPoly([[x + w * 0.35, y - h], [x + w * 0.8, y - h * 0.72], [x + w, y], [x + w * 0.55, y]], colorDark);
-        }
-
-        function drawMilestone(x, y, km) {
-            // Classic Indian National Highway yellow-top white-bottom milestone
-            ctx.fillStyle = '#c4b8a5';
-            ctx.fillRect(x - 11, y - 22, 22, 22);
-            ctx.beginPath();
-            ctx.arc(x, y - 22, 11, Math.PI, 0);
-            ctx.fillStyle = '#d99b26';
-            ctx.fill();
-
-            ctx.fillStyle = '#1f1610';
-            ctx.font = 'bold 7px Inter, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('NH48', x, y - 24);
-            ctx.font = 'bold 8px Inter, sans-serif';
-            ctx.fillText(km, x, y - 9);
-        }
-
-        // --- LAYER 4: HIGHWAY ASPHALT & LANE MARKINGS ---
-        function drawHighway() {
-            // Asphalt road surface
-            const roadGrad = ctx.createLinearGradient(0, ROAD_Y, 0, ROAD_Y + ROAD_H);
-            roadGrad.addColorStop(0, '#2a221e');
-            roadGrad.addColorStop(0.5, '#332a25');
-            roadGrad.addColorStop(1, '#211a17');
-            ctx.fillStyle = roadGrad;
-            ctx.fillRect(0, ROAD_Y, LOGICAL_W, ROAD_H);
-
-            // Top & bottom crisp highway shoulder lines
-            ctx.fillStyle = 'rgba(220, 208, 192, 0.35)';
-            ctx.fillRect(0, ROAD_Y + 4, LOGICAL_W, 2);
-            ctx.fillStyle = 'rgba(220, 208, 192, 0.45)';
-            ctx.fillRect(0, ROAD_Y + ROAD_H - 6, LOGICAL_W, 2.5);
-
-            // Fast-scrolling dashed center lane markings
-            const dashPeriod = 110;
-            const dashLen = 46;
-            const dashOffset = (state.distance * 1.45) % dashPeriod;
-            ctx.fillStyle = 'rgba(235, 222, 204, 0.65)';
-            for (let x = -dashOffset; x < LOGICAL_W + dashPeriod; x += dashPeriod) {
-                ctx.fillRect(x, ROAD_Y + ROAD_H * 0.5 - 1.5, dashLen, 3);
-            }
-
-            // Below road dark earthy foreground strip
-            const fgGrad = ctx.createLinearGradient(0, ROAD_Y + ROAD_H, 0, LOGICAL_H);
-            fgGrad.addColorStop(0, '#241811');
-            fgGrad.addColorStop(1, '#110c09');
-            ctx.fillStyle = fgGrad;
-            ctx.fillRect(0, ROAD_Y + ROAD_H, LOGICAL_W, LOGICAL_H - (ROAD_Y + ROAD_H));
-        }
-
-        // --- DUST PARTICLES BEHIND REAR TIRES ---
-        function updateAndDrawDust(busX, busY) {
-            if (!state.showDust) return;
-
-            // Spawn new dust particles when playing
-            if (state.playing && Math.random() < 0.65 * state.speedMultiplier) {
-                dustParticles.push({
-                    x: busX + 125 + (Math.random() - 0.5) * 16,
-                    y: busY + 148 + (Math.random() - 0.5) * 8,
-                    vx: -(3.2 + Math.random() * 2.5) * state.speedMultiplier,
-                    vy: -(0.3 + Math.random() * 0.7),
-                    size: 5 + Math.random() * 10,
-                    alpha: 0.28 + Math.random() * 0.16
-                });
-            }
-
-            for (let i = dustParticles.length - 1; i >= 0; i--) {
-                const p = dustParticles[i];
-                if (state.playing) {
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    p.size += 0.28;
-                    p.alpha -= 0.008;
-                }
-                if (p.alpha <= 0) {
-                    dustParticles.splice(i, 1);
-                    continue;
-                }
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(176, 134, 96, ${p.alpha})`;
-                ctx.fill();
-            }
-        }
-
-        // --- THE LOW-POLY INDIAN BUS (TRUCK-ART AESTHETICS) ---
-        function drawIndianBus() {
-            const busBaseX = 330;
-            const busBaseY = ROAD_Y - 118;
-
-            // Realistic subtle suspension bounce & pitch
-            const bounce = Math.sin(state.time * 11 * state.speedMultiplier) * 1.8
-                         + Math.sin(state.time * 23 * state.speedMultiplier) * 0.7;
-            const pitch = Math.sin(state.time * 7 * state.speedMultiplier) * 0.0045;
-
-            // Dust behind rear wheel
-            updateAndDrawDust(busBaseX, busBaseY);
-
-            // Soft ground shadow beneath bus
-            ctx.fillStyle = 'rgba(8, 5, 3, 0.72)';
-            ctx.beginPath();
-            ctx.ellipse(busBaseX + 245, ROAD_Y + 34, 245, 14, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            // --- HEADLIGHT VOLUMETRIC CONE (drawn before bus front or layered cleanly) ---
-            const beamLength = state.highBeam ? 430 : 250;
-            const beamSpread = state.highBeam ? 98 : 62;
-            const beamAlpha = state.highBeam ? 0.36 : 0.22;
-
-            ctx.save();
-            ctx.translate(busBaseX + 478, busBaseY + 114 + bounce);
-            ctx.rotate(pitch);
-
-            const beamGrad = ctx.createLinearGradient(0, 0, beamLength, 20);
-            beamGrad.addColorStop(0, `rgba(255, 242, 194, ${beamAlpha + 0.18})`);
-            beamGrad.addColorStop(0.45, `rgba(255, 214, 130, ${beamAlpha * 0.6})`);
-            beamGrad.addColorStop(1, 'rgba(255, 200, 110, 0)');
-
-            ctx.beginPath();
-            ctx.moveTo(0, -8);
-            ctx.lineTo(beamLength, -beamSpread * 0.45);
-            ctx.lineTo(beamLength, beamSpread * 0.65);
-            ctx.lineTo(0, 10);
-            ctx.closePath();
-            ctx.fillStyle = beamGrad;
-            ctx.fill();
-
-            // Subtle asphalt headlight reflection
-            const roadRefGrad = ctx.createRadialGradient(beamLength * 0.42, 32, 10, beamLength * 0.42, 32, beamLength * 0.5);
-            roadRefGrad.addColorStop(0, `rgba(255, 218, 140, ${state.highBeam ? 0.24 : 0.14})`);
-            roadRefGrad.addColorStop(1, 'rgba(255, 218, 140, 0)');
-            ctx.fillStyle = roadRefGrad;
-            ctx.fillRect(-10, 14, beamLength, 38);
-            ctx.restore();
-
-            // --- MAIN BUS BODY (with suspension bounce & pitch) ---
-            ctx.save();
-            ctx.translate(busBaseX, busBaseY + bounce);
-            ctx.rotate(pitch);
-
-            // 1. ROOF LUGGAGE RACK & LOADED CARGO (subtle secondary bob)
-            const cargoBob = Math.sin(state.time * 11 * state.speedMultiplier - 0.5) * 0.8;
-            ctx.save();
-            ctx.translate(0, cargoBob);
-
-            // Wooden crates
-            // Crate 1 (left)
-            ctx.fillStyle = '#c48a47';
-            ctx.fillRect(42, -38, 46, 32);
-            ctx.fillStyle = '#9e6a32';
-            ctx.fillRect(42, -38, 46, 7);
-            ctx.strokeStyle = '#5c3a18';
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(42, -38, 46, 32);
-            ctx.beginPath();
-            ctx.moveTo(65, -38); ctx.lineTo(65, -6);
-            ctx.stroke();
-
-            // Crate 2 (tall crate)
-            ctx.fillStyle = '#d49448';
-            ctx.fillRect(92, -48, 44, 42);
-            ctx.fillStyle = '#a87032';
-            ctx.fillRect(124, -48, 12, 42);
-            ctx.strokeStyle = '#5c3a18';
-            ctx.strokeRect(92, -48, 44, 42);
-
-            // Suitcase / Brown trunk
-            ctx.fillStyle = '#a6572e';
-            ctx.fillRect(140, -34, 48, 28);
-            ctx.fillStyle = '#7d3e1e';
-            ctx.fillRect(140, -24, 48, 4);
-            ctx.strokeStyle = '#472210';
-            ctx.strokeRect(140, -34, 48, 28);
-
-            // Terracotta Matka / Pot
-            drawPoly([[196, -6], [190, -22], [198, -34], [216, -34], [224, -22], [218, -6]], '#c96b38');
-            drawPoly([[202, -34], [200, -40], [214, -40], [212, -34]], '#a85325');
-            drawPoly([[190, -22], [224, -22], [218, -6], [196, -6]], '#a65023');
-
-            // Strapped Tarp Bundle (right)
-            drawPoly([[226, -6], [232, -30], [268, -32], [288, -16], [288, -6]], '#6b6d54');
-            drawPoly([[232, -30], [268, -32], [276, -20], [236, -18]], '#85886c');
-            // Straps
-            ctx.strokeStyle = '#332418';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(246, -31); ctx.lineTo(246, -6);
-            ctx.moveTo(266, -31); ctx.lineTo(266, -6);
-            ctx.stroke();
-
-            // Metal Roof Rack Frame
-            ctx.strokeStyle = '#261a14';
-            ctx.lineWidth = 3;
-            ctx.strokeRect(32, -16, 260, 11);
-            for (let rx = 52; rx < 290; rx += 26) {
-                ctx.beginPath();
-                ctx.moveTo(rx, -16);
-                ctx.lineTo(rx, -5);
-                ctx.stroke();
-            }
-            ctx.restore();
-
-            // Front Roof Spoiler / Wind Deflector
-            const t = BUS_THEMES[state.theme];
-            drawPoly([[292, -16], [304, -16], [312, -4], [292, -4]], t.spoiler);
-
-            // 2. MAIN BUS SHELL
-            // Upper Body
-            drawPoly([
-                [10, 0],
-                [466, 0],
-                [478, 72],
-                [482, 132],
-                [10, 132]
-            ], t.upperBody);
-
-            // Roof Trim Band
-            ctx.fillStyle = t.roofTrim;
-            ctx.fillRect(10, 0, 456, 11);
-            // Decorative accent line under roof
-            ctx.fillStyle = t.roofAccent;
-            ctx.fillRect(10, 11, 456, 4);
-
-            // 3. LOWER TRUCK-ART GEOMETRIC LIVERY (Triangles & Stripes)
-            ctx.save();
-            // Clip to lower body panel
-            ctx.beginPath();
-            ctx.rect(10, 80, 472, 52);
-            ctx.clip();
-
-            // Base lower color
-            ctx.fillStyle = t.lowerBase;
-            ctx.fillRect(10, 80, 472, 52);
-
-            // Geometric vibrant truck-art polygons
-            const p = t.panels;
-            drawPoly([[10, 80], [95, 80], [45, 132], [10, 132]], p[0]);
-            drawPoly([[10, 132], [95, 80], [140, 110], [85, 132]], p[1]);
-            drawPoly([[45, 132], [125, 95], [165, 132]], p[2]);
-            drawPoly([[140, 80], [215, 80], [185, 132], [115, 132]], p[3]);
-            drawPoly([[185, 80], [235, 132], [165, 132]], p[4]);
-            drawPoly([[215, 80], [345, 80], [310, 112], [235, 112]], p[5]);
-            drawPoly([[215, 112], [310, 112], [295, 132], [200, 132]], p[6]);
-            drawPoly([[310, 112], [365, 80], [395, 132], [295, 132]], p[7]);
-            drawPoly([[345, 80], [435, 80], [395, 122]], p[8]);
-            drawPoly([[395, 122], [435, 80], [482, 80], [482, 132], [395, 132]], p[9]);
-            drawPoly([[420, 84], [468, 84], [458, 102], [430, 102]], p[10]);
-            ctx.restore();
-
-            // Decorative Mid-Body Beltline Pattern (folk border)
-            ctx.fillStyle = t.beltBg;
-            ctx.fillRect(10, 74, 466, 7);
-            for (let bx = 14; bx < 470; bx += 14) {
-                drawPoly([[bx, 81], [bx + 7, 74], [bx + 14, 81]], t.beltZigzag);
-            }
-
-            // 4. REAR PASSENGER DOOR (left side)
-            ctx.fillStyle = t.doorBg;
-            ctx.fillRect(58, 22, 34, 54);
-            ctx.fillStyle = '#2e221b';
-            ctx.fillRect(63, 27, 24, 34);
-            ctx.strokeStyle = t.doorStroke;
-            ctx.lineWidth = 2;
-            ctx.strokeRect(58, 22, 34, 54);
-
-            // 5. 7 SIDE WINDOWS WITH ARCHED VALANCES & PASSENGERS
-            const passengerShirts = ['#d95980', '#4caf50', '#f2c94c', '#9b6bc2', '#e07a5f', '#56ccf2', '#f2994a'];
-
-            // Rear small window (before door)
-            drawBusWindow(18, 22, 32, 42, t.valances[6], null, t);
-
-            // 6 Main side windows (total 7 passenger windows)
-            for (let i = 0; i < 6; i++) {
-                const wx = 102 + i * 48;
-                drawBusWindow(wx, 22, 40, 42, t.valances[i], i < 4 ? passengerShirts[i] : null, t);
-            }
-
-            // 6. FRONT DRIVER CABIN & WINDSHIELD
-            // Driver side window
-            ctx.fillStyle = '#2b2019';
-            ctx.fillRect(402, 22, 36, 44);
-            // Driver silhouette
-            ctx.fillStyle = '#d49a6a'; // head
-            ctx.beginPath();
-            ctx.arc(414, 44, 6.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#1f1612'; // hair
-            ctx.beginPath();
-            ctx.arc(412, 42, 6.5, Math.PI * 0.8, Math.PI * 1.9);
-            ctx.fill();
-            ctx.fillStyle = '#c9d6df'; // shirt
-            drawPoly([[406, 66], [409, 51], [420, 51], [424, 66]], '#c9d6df');
-            // Steering wheel
-            ctx.strokeStyle = '#1a1410';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.moveTo(426, 62);
-            ctx.lineTo(435, 52);
-            ctx.stroke();
-            // Window frame
-            ctx.strokeStyle = t.driverFrame;
-            ctx.lineWidth = 3;
-            ctx.strokeRect(402, 22, 36, 44);
-
-            // Front Windshield (slanted)
-            drawPoly([[446, 20], [468, 20], [475, 66], [446, 66]], '#3d2c20');
-            drawPoly([[449, 23], [465, 23], [470, 62], [449, 62]], '#594230');
-            // Subtle warm sky reflection on windshield
-            drawPoly([[451, 25], [462, 25], [456, 48], [451, 48]], 'rgba(255, 210, 150, 0.25)');
-
-            // Side Rear-View Mirror
-            ctx.strokeStyle = '#1a1410';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.moveTo(466, 26);
-            ctx.lineTo(484, 22);
-            ctx.lineTo(484, 38);
-            ctx.stroke();
-            ctx.fillStyle = '#29201a';
-            ctx.fillRect(481, 20, 7, 16);
-
-            // 7. REAR VERTICAL LADDER
-            ctx.strokeStyle = '#1c1512';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(6, -12);
-            ctx.lineTo(6, 126);
-            ctx.stroke();
-            for (let ly = 2; ly < 120; ly += 16) {
-                ctx.beginPath();
-                ctx.moveTo(6, ly);
-                ctx.lineTo(13, ly);
-                ctx.stroke();
-            }
-
-            // 8. LIGHTS (Tail light, Marker lights, Headlight)
-            // Glowing Red Tail Light
-            ctx.fillStyle = '#ff2a1a';
-            ctx.fillRect(6, 98, 5, 14);
-            const tailGlow = ctx.createRadialGradient(6, 105, 2, 6, 105, 24);
-            tailGlow.addColorStop(0, 'rgba(255, 42, 26, 0.75)');
-            tailGlow.addColorStop(1, 'rgba(255, 42, 26, 0)');
-            ctx.fillStyle = tailGlow;
-            ctx.fillRect(-18, 80, 48, 48);
-
-            // Warm Amber Roof/Side Marker Lights
-            ctx.fillStyle = '#ffbf3b';
-            ctx.fillRect(468, 86, 6, 8);
-            ctx.fillRect(466, 3, 5, 5);
-
-            // Bright Headlight Lens
-            ctx.fillStyle = '#fff9db';
-            ctx.fillRect(476, 108, 7, 11);
-
-            // Front & Rear Bumpers
-            ctx.fillStyle = '#524943';
-            ctx.fillRect(468, 124, 18, 8);
-            ctx.fillRect(4, 122, 14, 10);
-
-            // Wheel Arch Cutouts
-            ctx.fillStyle = '#17100c';
-            ctx.beginPath();
-            ctx.arc(138, 132, 31, Math.PI, 0);
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(400, 132, 31, Math.PI, 0);
-            ctx.fill();
-
-            ctx.restore(); // End bus body transform
-
-            // 9. SPINNING WHEELS (fixed to road level with minimal vertical jitter)
-            const wheelAngle = state.distance * 0.068;
-            drawWheel(busBaseX + 138, ROAD_Y + 14, 27, wheelAngle);
-            drawWheel(busBaseX + 400, ROAD_Y + 14, 27, wheelAngle);
-        }
-
-        // Helper: Draw a single ornate bus window with arched valance & optional passenger
-        function drawBusWindow(x, y, w, h, valanceColor, passengerColor, theme) {
-            // Window interior
-            ctx.fillStyle = '#291e18';
-            ctx.fillRect(x, y, w, h);
-
-            // Warm glowing interior cabin light
-            const intGrad = ctx.createLinearGradient(x, y, x, y + h);
-            intGrad.addColorStop(0, theme.cabinGlowTop);
-            intGrad.addColorStop(1, theme.cabinGlowBot);
-            ctx.fillStyle = intGrad;
-            ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
-
-            // Seated stylized low-poly passenger
-            if (passengerColor) {
-                // Head
-                ctx.fillStyle = '#7a5238';
-                ctx.fillRect(x + w * 0.3, y + h - 22, 11, 11);
-                // Shoulders/Shirt
-                ctx.fillStyle = passengerColor;
-                ctx.fillRect(x + w * 0.25, y + h - 11, 15, 10);
-            }
-
-            // Decorative Arched / Faceted Valance Curtain at top of window
-            drawPoly([
-                [x + 2, y + 2],
-                [x + w - 2, y + 2],
-                [x + w - 2, y + 14],
-                [x + w * 0.5, y + 6],
-                [x + 2, y + 14]
-            ], valanceColor);
-
-            // Window horizontal divider bar
-            ctx.fillStyle = theme.windowFrame;
-            ctx.fillRect(x, y + h * 0.52, w, 2.5);
-
-            // Window outer frame
-            ctx.strokeStyle = theme.windowFrame;
-            ctx.lineWidth = 2.5;
-            ctx.strokeRect(x, y, w, h);
-        }
-
-        // Helper: Draw spinning low-poly wheel with rotating spokes
-        function drawWheel(cx, cy, r, angle) {
-            ctx.save();
-            ctx.translate(cx, cy);
-
-            // Outer rubber tire
-            ctx.beginPath();
-            ctx.arc(0, 0, r, 0, Math.PI * 2);
-            ctx.fillStyle = '#1c1714';
-            ctx.fill();
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = '#332a24';
-            ctx.stroke();
-
-            // Inner rim
-            ctx.beginPath();
-            ctx.arc(0, 0, r * 0.58, 0, Math.PI * 2);
-            ctx.fillStyle = '#736559';
-            ctx.fill();
-
-            // Rotating spokes / lug bolts
-            ctx.rotate(angle);
-            ctx.strokeStyle = '#29221d';
-            ctx.lineWidth = 2.5;
-            for (let i = 0; i < 6; i++) {
-                const a = (i * Math.PI) / 3;
-                ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.lineTo(Math.cos(a) * r * 0.52, Math.sin(a) * r * 0.52);
-                ctx.stroke();
-            }
-
-            // Center hubcap
-            ctx.beginPath();
-            ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
-            ctx.fillStyle = '#b5a698';
-            ctx.fill();
-
-            ctx.restore();
-        }
-
-        // --- FOREGROUND FAST-SCROLLING SILHOUETTES ---
-        function drawForeground() {
-            const wrap = 1500;
-            const offset = (state.distance * 1.85) % wrap;
-
-            world.fgElements.forEach(el => {
-                let fx = ((el.x - offset) % wrap + wrap) % wrap - 180;
-                const fy = ROAD_Y + ROAD_H + 54;
-                if (el.type === 'rock') {
-                    drawLowPolyRock(fx, fy, el.w, el.h, '#1c130e', '#120c09');
-                } else {
-                    // Grass tuft silhouette
-                    drawPoly([[fx, fy], [fx - 12, fy - el.h], [fx + 4, fy - el.h * 0.4], [fx + 14, fy - el.h * 0.9], [fx + 22, fy]], '#1a120d');
-                }
-            });
-        }
-
-        // --- MAIN ANIMATION LOOP (60fps) ---
-        let lastTimestamp = 0;
-        function animate(timestamp) {
-            if (!lastTimestamp) lastTimestamp = timestamp;
-            const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
-            lastTimestamp = timestamp;
-
-            if (state.playing) {
-                state.time += dt;
-                state.distance += 240 * state.speedMultiplier * dt;
-            }
-
-            // Scale logical coordinates to fit canvas cleanly
-            ctx.save();
-            const scaleX = state.width / LOGICAL_W;
-            const scaleY = state.height / LOGICAL_H;
-            ctx.scale(scaleX, scaleY);
-
-            // Render all layers in depth order
-            drawSky();
-            drawHills();
-            drawMidground();
-            drawHighway();
-            drawIndianBus();
-            drawForeground();
-
-            // Subtle atmospheric dust haze overlay when enabled
-            if (state.showDust) {
-                const hazeGrad = ctx.createLinearGradient(0, ROAD_Y - 80, 0, ROAD_Y + 40);
-                hazeGrad.addColorStop(0, 'rgba(180, 128, 86, 0)');
-                hazeGrad.addColorStop(0.5, 'rgba(180, 128, 86, 0.08)');
-                hazeGrad.addColorStop(1, 'rgba(180, 128, 86, 0)');
-                ctx.fillStyle = hazeGrad;
-                ctx.fillRect(0, ROAD_Y - 80, LOGICAL_W, 120);
-            }
-
-            ctx.restore();
-            requestAnimationFrame(animate);
-        }
-
-        // --- UI CONTROLS EVENT LISTENERS ---
-        const playPauseBtn = document.getElementById('playPauseBtn');
-        const playPauseIcon = document.getElementById('playPauseIcon');
-        const playPauseText = document.getElementById('playPauseText');
-
-        playPauseBtn.addEventListener('click', () => {
-            state.playing = !state.playing;
-            playPauseIcon.textContent = state.playing ? '❚❚' : '▶';
-            playPauseText.textContent = state.playing ? 'Pause' : 'Play';
-        });
-
-        const speedBtns = document.querySelectorAll('.speed-btn');
-        speedBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.speedMultiplier = parseFloat(btn.dataset.speed);
-                speedBtns.forEach(b => {
-                    b.classList.remove('bg-[#36261d]', 'text-[#f0e3d0]', 'shadow-sm');
-                    b.classList.add('text-[#c9baa7]/60');
-                });
-                btn.classList.add('bg-[#36261d]', 'text-[#f0e3d0]', 'shadow-sm');
-                btn.classList.remove('text-[#c9baa7]/60');
-            });
-        });
-
-        const highBeamBtn = document.getElementById('highBeamBtn');
-        const beamDot = document.getElementById('beamDot');
-        highBeamBtn.addEventListener('click', () => {
-            state.highBeam = !state.highBeam;
-            if (state.highBeam) {
-                highBeamBtn.classList.add('bg-[#3b2a1d]', 'text-[#fff1d0]', 'border-[#f2b82e]/40');
-                beamDot.classList.add('bg-[#fff3b0]', 'shadow-[0_0_10px_#ffe066]');
-            } else {
-                highBeamBtn.classList.remove('bg-[#3b2a1d]', 'text-[#fff1d0]', 'border-[#f2b82e]/40');
-                beamDot.classList.remove('bg-[#fff3b0]', 'shadow-[0_0_10px_#ffe066]');
-            }
-        });
-
-        const dustBtn = document.getElementById('dustBtn');
-        const dustDot = document.getElementById('dustDot');
-        dustBtn.addEventListener('click', () => {
-            state.showDust = !state.showDust;
-            if (state.showDust) {
-                dustBtn.classList.add('bg-[#33241c]', 'text-[#e6d8c5]', 'border-[#c9baa7]/25');
-                dustBtn.classList.remove('bg-[#241913]', 'text-[#c9baa7]/60');
-                dustDot.classList.remove('opacity-30');
-            } else {
-                dustBtn.classList.remove('bg-[#33241c]', 'text-[#e6d8c5]', 'border-[#c9baa7]/25');
-                dustBtn.classList.add('bg-[#241913]', 'text-[#c9baa7]/60');
-                dustDot.classList.add('opacity-30');
-            }
-        });
-
-        // Bus Color / Livery Switcher
-        const themeBtns = document.querySelectorAll('.theme-btn');
-        themeBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.theme = btn.dataset.theme;
-                themeBtns.forEach(b => {
-                    b.classList.remove('bg-[#36261d]', 'text-[#f0e3d0]', 'shadow-sm');
-                    b.classList.add('text-[#c9baa7]/60');
-                });
-                btn.classList.add('bg-[#36261d]', 'text-[#f0e3d0]', 'shadow-sm');
-                btn.classList.remove('text-[#c9baa7]/60');
-            });
-        });
-
-        // Initialize and start
-        window.addEventListener('resize', resizeCanvas);
-        window.onload = function () {
-            initWorld();
-            resizeCanvas();
-            requestAnimationFrame(animate);
-        };
+      });
+
+      /* ===== इंस्टॉल (PWA) ===== */
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
+        navigator.serviceWorker.register("sw.js").catch(() => {});
     </script>
-</body>
+  </body>
 </html>

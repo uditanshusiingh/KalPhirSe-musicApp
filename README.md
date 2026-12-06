@@ -6,7 +6,7 @@ A responsive Bollywood radio website for revisiting the songs and memories of th
 
 - **Kal Phir Se** — `index.html`, with the Bollywood playlist and responsive radio player.
 - **Bhojpuri Bangers** — `bhojpuri-bangers.html`, with a Bhojpuri playlist, responsive artwork, and Bhojpuri quote cards.
-- **Bus Driver** — `bus-driver.html`, with an animated low-poly Indian highway bus scene and speed, lighting, and livery controls.
+- **Bus Driver** — `bus-driver.html`, with an animated low-poly Indian highway background, speed, lighting, dust, and bus livery controls over the scene.
 
 Use **Change Theme** in the navigation to switch between the radio themes.
 

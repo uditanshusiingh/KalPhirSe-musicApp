@@ -809,12 +809,17 @@
       };
 
       const supportDialog = $("#supportDialog");
-      $("#supportTrigger").onclick = () => supportDialog.showModal();
+      const openSupportDialog = () => {
+        if (!supportDialog.open) supportDialog.showModal();
+      };
+      $("#supportTrigger").onclick = openSupportDialog;
       $("#supportClose").onclick = () => supportDialog.close();
       $("#supportDismiss").onclick = () => supportDialog.close();
       supportDialog.addEventListener("click", (e) => {
         if (e.target === supportDialog) supportDialog.close();
       });
+      openSupportDialog();
+      window.setInterval(openSupportDialog, 60000);
 
       $("#shareTrigger").onclick = async () => {
         const shareData = { title: document.title, text: "Kal Phir Se — Wahi Gaane, Phir Se.", url: location.href };

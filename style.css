@@ -563,7 +563,7 @@ body .wrap.player-page #radio{animation:radio-gentle-float 4.8s ease-in-out infi
 /* Keep the radio and its quote visible on the first screen on phones and tablets. */
 @media(max-width:900px){
   .hero-tools{height:46px;margin:0 auto 12px;padding:0;transform:none}
-  body .wrap.player-page #radio{margin-top:calc(clamp(0px,calc(100svh - 430px),500px) + 100px)}
+  body .wrap.player-page #radio{margin-top:calc(clamp(0px,calc(100svh - 430px),500px) + 80px)}
   body .wrap.player-page .quote{margin:8px auto 12px;min-height:0;padding:4px 8px;font-size:clamp(15px,4.5vw,19px);line-height:1.35}
 }
 

@@ -819,7 +819,7 @@
         if (e.target === supportDialog) supportDialog.close();
       });
       openSupportDialog();
-      window.setInterval(openSupportDialog, 60000);
+      window.setInterval(openSupportDialog, 5 * 60 * 1000);
 
       $("#shareTrigger").onclick = async () => {
         const shareData = { title: document.title, text: "Kal Phir Se — Wahi Gaane, Phir Se.", url: location.href };

@@ -851,7 +851,7 @@
         if (e.target === supportDialog) supportDialog.close();
       });
       openSupportDialog();
-      window.setInterval(openSupportDialog, 60000);
+      window.setInterval(openSupportDialog, 5 * 60 * 1000);
 
       $("#shareTrigger").onclick = async () => {
         const shareData = { title: document.title, text: "Bhojpuri Bangers — Bhojpuri hits, phir se.", url: location.href };

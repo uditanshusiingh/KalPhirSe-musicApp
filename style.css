@@ -559,3 +559,10 @@ body .wrap.player-page #radio{animation:radio-gentle-float 4.8s ease-in-out infi
 @media(min-width:1025px) and (max-width:1040px) and (min-height:1360px) and (max-height:1390px){#about{margin-top:210px}}
 @media(min-width:955px) and (max-width:965px){body .wrap.player-page #radio{margin-top:calc(780px + 42px + clamp(62px,13vh,112px))}}
 @media(min-width:955px) and (max-width:965px) and (min-height:1420px) and (max-height:1460px){#about{margin-top:260px}}
+
+/* Keep the radio and its quote visible on the first screen on phones and tablets. */
+@media(max-width:900px){
+  .hero-tools{height:46px;margin:0 auto 12px;padding:0;transform:none}
+  body .wrap.player-page #radio{margin-top:clamp(0px,calc(100svh - 430px),500px)}
+  body .wrap.player-page .quote{margin:8px auto 12px;min-height:0;padding:4px 8px;font-size:clamp(15px,4.5vw,19px);line-height:1.35}
+}

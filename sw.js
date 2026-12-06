@@ -1,0 +1,14 @@
+const C = 'ctr-v131';
+const FILES = ['./', 'index.html', 'about.html', 'faq.html', 'bus-driver.html', 'bhojpuri-bangers.html', 'style.css', 'manifest.webmanifest', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'assets/backgrounds/image.png', 'assets/support/kal-phir-se-support-qr.jpg', 'assets/bhojpuri-bangers/Desktop Hero Banner.webp', 'assets/bhojpuri-bangers/Mobile Full-Screen Hero.webp', 'assets/bhojpuri-bangers/Sidebar and Mobile Card.webp', 'assets/bhojpuri-bangers/Slim Website Header Banner.webp', 'assets/bhojpuri-bangers/Square Thumbnail and Card.webp', 'assets/bhojpuri-bangers/Tablet and Blog Card.webp', 'assets/bhojpuri-bangers/Ultrawide Website Banner.webp'];
+self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(
+  Promise.all([caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))), self.clients.claim()])
+));
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  e.respondWith(
+    fetch(r).then(res => { const cp = res.clone(); caches.open(C).then(c => c.put(r, cp)); return res; })
+      .catch(() => caches.match(r).then(m => m || caches.match('index.html')))
+  );
+});

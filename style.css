@@ -574,3 +574,9 @@ body.bus-driver-page .wrap.player-page #radio{
 }
 body.bus-driver-page .about>p a{color:#e9b83f;text-decoration-color:rgba(233,184,63,.65);text-underline-offset:3px}
 body.bus-driver-page .about>p a:hover{color:#ffd66b}
+.theme-picker>.theme-menu{width:100%;min-width:100%;max-width:100%;border-radius:14px;overflow:hidden}
+@media(max-width:680px){
+  .hero-action.rain-toggle:hover:not(.active),.hero-action.share-trigger:hover{transform:none;border-color:rgba(220,202,183,.3);background:rgba(34,24,19,.74)}
+  .hero-action.rain-toggle:active,.hero-action.rain-toggle.active{border-color:rgba(96,165,250,.62);background:rgba(43,82,139,.42);color:#eaf4ff}
+  .hero-action.share-trigger:active{border-color:rgba(37,211,102,.58);background:rgba(31,112,67,.38);color:#ecfff3}
+}

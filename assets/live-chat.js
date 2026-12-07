@@ -126,7 +126,7 @@
       .channel("public-live-chat")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "live_chat_messages" }, ({ new: row }) => {
         const added = renderMessage(row);
-        if (added && user && row.user_id !== user.id && !dialog.open) setUnreadCount(unreadCount + 1);
+        if (added && !dialog.open) setUnreadCount(unreadCount + 1);
       })
       .on("postgres_changes", { event: "DELETE", schema: "public", table: "live_chat_messages" }, ({ old: row }) => {
         const messageId = String(row.id);
@@ -214,18 +214,7 @@
     }
   });
 
-  dialog.addEventListener("close", () => {
-    if (subscription && client) client.removeChannel(subscription);
-    subscription = null;
-    initializePromise = null;
-    client = null;
-    user = null;
-    seenMessages.clear();
-    messages.querySelectorAll(".live-chat-message").forEach((message) => message.remove());
-    empty.hidden = false;
-    messageInput.disabled = true;
-    sendButton.disabled = true;
-    setStatus("Disconnected");
-    feedback.textContent = "";
-  });
+  // Keep Realtime subscribed while the dialog is closed so incoming messages
+  // can update the unread badge in the navbar.
+  connectChat();
 })();

@@ -51,6 +51,9 @@ create trigger live_chat_rate_limit
   before insert on public.live_chat_messages
   for each row execute function public.limit_live_chat_rate();
 
+-- Admin: run this separately in the Supabase SQL Editor to clear every chat message:
+-- delete from public.live_chat_messages;
+
 do $$
 begin
   if not exists (

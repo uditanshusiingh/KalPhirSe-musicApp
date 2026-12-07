@@ -12,7 +12,7 @@
     <meta property="og:title" content="Baraat Beats — Desi Wedding Radio" />
     <meta property="og:description" content="बैंड-बाजा, बारात और शादी वाले मज़ेदार किस्से।" />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#17110f" />
+    <meta name="theme-color" content="#24121a" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="assets/icons/icon-192.png" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -23,6 +23,10 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="style.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="assets/live-chat-config.js"></script>
+    <script defer src="assets/live-presence.js"></script>
+    <script defer src="assets/live-chat.js"></script>
   </head>
   <body class="baraat-page">
     <div class="wrap player-page">
@@ -30,7 +34,7 @@
         <nav class="site-nav" aria-label="मुख्य नेविगेशन">
           <span class="online-pill">
             <i class="live-dot"></i>
-            <span class="online-label">LIVE RADIO</span>
+            <span class="online-label" id="onlineCount" aria-live="polite" aria-label="Visitor count loading">—</span>
           </span>
           <details class="theme-picker">
             <summary>Change Theme</summary>

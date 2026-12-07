@@ -12,7 +12,7 @@
     <meta property="og:title" content="Bhakti Mode — Devotional Music Radio" />
     <meta property="og:description" content="भजन, आरती और मन को सुकून देने वाली धुनें।" />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#17110f" />
+    <meta name="theme-color" content="#21150d" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="assets/icons/icon-192.png" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -23,6 +23,10 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="style.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="assets/live-chat-config.js"></script>
+    <script defer src="assets/live-presence.js"></script>
+    <script defer src="assets/live-chat.js"></script>
   </head>
   <body class="bhakti-page">
     <div class="wrap player-page">
@@ -30,7 +34,7 @@
         <nav class="site-nav" aria-label="मुख्य नेविगेशन">
           <span class="online-pill">
             <i class="live-dot"></i>
-            <span class="online-label">LIVE RADIO</span>
+            <span class="online-label" id="onlineCount" aria-live="polite" aria-label="Visitor count loading">—</span>
           </span>
           <details class="theme-picker">
             <summary>Change Theme</summary>
@@ -106,14 +110,9 @@
         <section class="radio" id="radio" aria-label="Bhakti Mode radio">
           <div class="player-action-dock" aria-label="Quick actions">
             <div class="hero-utility-actions">
-              <button
-                class="hero-action rain-toggle"
-                id="rainToggle"
-                type="button"
-                aria-pressed="false"
-              >
-                <span class="rain-icon" id="rainIcon" aria-hidden="true">🌧️</span>
-                <span id="rainLabel">Baarish?</span>
+              <button class="hero-action bhakti-audio-toggle" id="bhaktiAudioToggle" type="button" aria-pressed="false">
+                <span id="bhaktiAudioIcon" aria-hidden="true">🎶</span>
+                <span>Tanpura</span>
               </button>
               <a
                 class="hero-action chat-quick-link"
@@ -388,11 +387,14 @@
     </div>
     <canvas id="rainCanvas" aria-hidden="true"></canvas>
     <div id="lightningFlashOverlay" aria-hidden="true"></div>
+    <canvas id="bhaktiPetalCanvas" aria-hidden="true"></canvas>
+    <div class="bhakti-diya" aria-hidden="true"><span class="diya-glow"></span><span class="diya-flame"></span><span class="diya-bowl"></span></div>
+    <audio id="bhaktiModeAudio" src="assets/bhakti-song/ethnicsoundscapes-indian-tanpura-313494.mp3" preload="none" loop></audio>
     <button class="back-to-top" id="backToTop" type="button" aria-label="ऊपर जाएँ" title="ऊपर जाएँ" hidden>↑</button>
 
     <script>
       /* ====== यहाँ अपनी सेटिंग बदलो ====== */
-      const PLAYLIST_ID = "PLAYLIST_ID"; // Bhakti Mode YouTube playlist मिलने पर list= के बाद वाला हिस्सा
+      const PLAYLIST_ID = "PLUkzYwdjXgys"; // Bhakti Mode YouTube playlist
       /* =================================== */
 
       const $ = (s) => document.querySelector(s);
@@ -911,43 +913,113 @@
         rainCtx.clearRect(0, 0, rainWidth, rainHeight);
       }
 
-      $("#rainToggle").onclick = async () => {
-        const on = $("#rainToggle").getAttribute("aria-pressed") !== "true";
-        if (!rainGain) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) {
-            try {
-              rainContext = new AudioContextClass();
-              const length = rainContext.sampleRate * 3;
-              const buffer = rainContext.createBuffer(1, length, rainContext.sampleRate);
-              const channel = buffer.getChannelData(0);
-              for (let i = 0; i < length; i++) channel[i] = Math.random() * 2 - 1;
-              const source = rainContext.createBufferSource();
-              source.buffer = buffer;
-              source.loop = true;
-              const high = rainContext.createBiquadFilter();
-              high.type = "highpass";
-              high.frequency.value = 450;
-              const low = rainContext.createBiquadFilter();
-              low.type = "lowpass";
-              low.frequency.value = 4200;
-              rainGain = rainContext.createGain();
-              rainGain.gain.value = 0;
-              source.connect(high);
-              high.connect(low);
-              low.connect(rainGain);
-              rainGain.connect(rainContext.destination);
-              source.start();
-            } catch (e) { rainContext = null; rainGain = null; }
-          }
+      const bhaktiPetalCanvas = $("#bhaktiPetalCanvas");
+      const bhaktiPetalContext = bhaktiPetalCanvas.getContext("2d");
+      const bhaktiReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const bhaktiPetalColors = ["#e4a03c", "#d65a70", "#f3c5d0", "#f7ead4", "#e98654"];
+      let bhaktiCanvasWidth = 0;
+      let bhaktiCanvasHeight = 0;
+      let bhaktiPetals = [];
+      let bhaktiPetalFrame = 0;
+      let bhaktiPetalsRunning = false;
+      function drawBhaktiPetal(petal) {
+        const ctx = bhaktiPetalContext;
+        ctx.save();
+        ctx.translate(petal.x, petal.y);
+        ctx.rotate(petal.rotation);
+        ctx.globalAlpha = 0.76;
+        ctx.beginPath();
+        ctx.moveTo(0, -petal.size);
+        ctx.bezierCurveTo(petal.size * 0.8, -petal.size * 0.55, petal.size * 0.64, petal.size * 0.45, 0, petal.size);
+        ctx.bezierCurveTo(-petal.size * 0.64, petal.size * 0.45, -petal.size * 0.8, -petal.size * 0.55, 0, -petal.size);
+        ctx.fillStyle = petal.color;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(0, -petal.size * 0.66);
+        ctx.lineTo(0, petal.size * 0.72);
+        ctx.strokeStyle = "rgba(255,245,222,.45)";
+        ctx.lineWidth = 0.65;
+        ctx.stroke();
+        ctx.restore();
+      }
+      function resizeBhaktiPetals() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+        bhaktiCanvasWidth = window.innerWidth;
+        bhaktiCanvasHeight = window.innerHeight;
+        bhaktiPetalCanvas.width = Math.round(bhaktiCanvasWidth * ratio);
+        bhaktiPetalCanvas.height = Math.round(bhaktiCanvasHeight * ratio);
+        bhaktiPetalContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+        const count = Math.max(16, Math.min(34, Math.floor((bhaktiCanvasWidth * bhaktiCanvasHeight) / 42000)));
+        bhaktiPetals = Array.from({ length: count }, () => ({
+          x: Math.random() * bhaktiCanvasWidth,
+          y: Math.random() * bhaktiCanvasHeight,
+          size: 5 + Math.random() * 7,
+          speed: 0.35 + Math.random() * 0.65,
+          sway: 0.25 + Math.random() * 0.6,
+          phase: Math.random() * Math.PI * 2,
+          rotation: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.018,
+          color: bhaktiPetalColors[Math.floor(Math.random() * bhaktiPetalColors.length)],
+        }));
+        if (bhaktiReducedMotion && bhaktiPetalsRunning) {
+          bhaktiPetalContext.clearRect(0, 0, bhaktiCanvasWidth, bhaktiCanvasHeight);
+          bhaktiPetals.forEach(drawBhaktiPetal);
+        } else if (!bhaktiPetalsRunning) {
+          bhaktiPetalContext.clearRect(0, 0, bhaktiCanvasWidth, bhaktiCanvasHeight);
         }
-        if (rainContext?.state === "suspended") await rainContext.resume();
-        if (rainGain && rainContext) rainGain.gain.setTargetAtTime(on ? 0.09 : 0, rainContext.currentTime, 0.25);
-        $("#rainToggle").setAttribute("aria-pressed", on ? "true" : "false");
-        $("#rainToggle").classList.toggle("active", on);
-        $("#rainIcon").textContent = on ? "⚡" : "🌧️";
-        $("#rainLabel").textContent = on ? "Sirf Gaane" : "Baarish?";
-        if (on) startRainVisuals(); else stopRainVisuals();
+      }
+      function animateBhaktiPetals(time) {
+        if (!bhaktiPetalsRunning) return;
+        bhaktiPetalContext.clearRect(0, 0, bhaktiCanvasWidth, bhaktiCanvasHeight);
+        const seconds = time / 1000;
+        bhaktiPetals.forEach((petal) => {
+          petal.y += petal.speed;
+          petal.x += Math.sin(seconds * 0.8 + petal.phase) * petal.sway;
+          petal.rotation += petal.spin;
+          if (petal.y > bhaktiCanvasHeight + petal.size) {
+            petal.y = -petal.size;
+            petal.x = Math.random() * bhaktiCanvasWidth;
+          }
+          if (petal.x < -petal.size) petal.x = bhaktiCanvasWidth + petal.size;
+          if (petal.x > bhaktiCanvasWidth + petal.size) petal.x = -petal.size;
+          drawBhaktiPetal(petal);
+        });
+        bhaktiPetalFrame = window.requestAnimationFrame(animateBhaktiPetals);
+      }
+      function startBhaktiAmbience() {
+        document.body.classList.add("bhakti-ambience-on");
+        bhaktiPetalsRunning = true;
+        if (bhaktiReducedMotion) {
+          resizeBhaktiPetals();
+          return;
+        }
+        if (!bhaktiPetalFrame) bhaktiPetalFrame = window.requestAnimationFrame(animateBhaktiPetals);
+      }
+      function stopBhaktiAmbience() {
+        document.body.classList.remove("bhakti-ambience-on");
+        bhaktiPetalsRunning = false;
+        window.cancelAnimationFrame(bhaktiPetalFrame);
+        bhaktiPetalFrame = 0;
+        bhaktiPetalContext.clearRect(0, 0, bhaktiCanvasWidth, bhaktiCanvasHeight);
+      }
+      resizeBhaktiPetals();
+      window.addEventListener("resize", resizeBhaktiPetals, { passive: true });
+
+      const bhaktiAudioToggle = $("#bhaktiAudioToggle");
+      const bhaktiModeAudio = $("#bhaktiModeAudio");
+      bhaktiModeAudio.volume = 0.1;
+      bhaktiAudioToggle.onclick = async () => {
+        const on = bhaktiAudioToggle.getAttribute("aria-pressed") !== "true";
+        bhaktiAudioToggle.setAttribute("aria-pressed", String(on));
+        bhaktiAudioToggle.classList.toggle("active", on);
+        $("#bhaktiAudioIcon").textContent = on ? "✨" : "🎶";
+        if (on) startBhaktiAmbience(); else stopBhaktiAmbience();
+        if (on) {
+          try { await bhaktiModeAudio.play(); } catch (error) { /* Browser may block playback; user can tap again. */ }
+        } else {
+          bhaktiModeAudio.pause();
+          bhaktiModeAudio.currentTime = 0;
+        }
       };
 
       const supportDialog = $("#supportDialog");

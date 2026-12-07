@@ -23,6 +23,26 @@ Then open <http://localhost:8000/>. The theme pages are available at:
 - <http://localhost:8000/bhojpuri-bangers.html>
 - <http://localhost:8000/bus-driver.html>
 
+## Live Chat setup
+
+Live Chat and the live visitor count use Supabase Realtime. They will connect after a Supabase project is configured.
+
+1. Create a Supabase project.
+2. In **Authentication → Sign In / Providers**, enable **Anonymous Sign-Ins**.
+3. Open **SQL Editor** and run [`supabase/live-chat.sql`](supabase/live-chat.sql).
+4. Copy the project URL and the public **publishable** key (or legacy anon key) into `assets/live-chat-config.js`:
+
+   ```js
+   window.LIVE_CHAT_CONFIG = {
+     supabaseUrl: "https://YOUR-PROJECT.supabase.co",
+     publishableKey: "YOUR_PUBLIC_KEY",
+   };
+   ```
+
+The visitor count appears as a number in the navbar on all theme pages and counts connected browser tabs across those pages. It shows `—` if Supabase is not configured or the Realtime connection is unavailable.
+
+Never put a `service_role` key in browser code. Anonymous visitors can read and send public chat messages; each browser signs in anonymously, and the database limits each identity to one message every two seconds. Names are user supplied and are not verified.
+
 ## Playlists
 
 The YouTube playlist IDs are set near the top of each page's script:

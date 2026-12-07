@@ -1,6 +1,25 @@
 (() => {
   const openButtons = document.querySelectorAll(".chat-quick-link");
   if (!openButtons.length) return;
+  const unreadBadges = document.querySelectorAll(".chat-unread-badge");
+  const unreadKey = "kal_phir_se_chat_unread_count";
+  let unreadCount = 0;
+  try { unreadCount = Math.max(0, Number(localStorage.getItem(unreadKey)) || 0); } catch (error) { /* Storage can be unavailable in private browsing. */ }
+
+  function renderUnreadCount() {
+    unreadBadges.forEach((badge) => {
+      badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+      badge.hidden = unreadCount === 0;
+    });
+  }
+
+  function setUnreadCount(count) {
+    unreadCount = Math.max(0, count);
+    renderUnreadCount();
+    try { localStorage.setItem(unreadKey, String(unreadCount)); } catch (error) { /* Keep the count in memory for this page view. */ }
+  }
+
+  renderUnreadCount();
 
   document.body.insertAdjacentHTML("beforeend", `
     <dialog class="live-chat-dialog" id="liveChatDialog" aria-labelledby="liveChatTitle">
@@ -47,7 +66,7 @@
 
   function renderMessage(message) {
     const messageId = String(message.id);
-    if (seenMessages.has(messageId)) return;
+    if (seenMessages.has(messageId)) return false;
     seenMessages.add(messageId);
     empty.hidden = true;
 
@@ -71,6 +90,7 @@
       messages.querySelector(".live-chat-message")?.remove();
     }
     messages.scrollTop = messages.scrollHeight;
+    return true;
   }
 
   async function initializeChat() {
@@ -104,7 +124,10 @@
     setStatus("Connecting…");
     subscription = client
       .channel("public-live-chat")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "live_chat_messages" }, ({ new: row }) => renderMessage(row))
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "live_chat_messages" }, ({ new: row }) => {
+        const added = renderMessage(row);
+        if (added && user && row.user_id !== user.id && !dialog.open) setUnreadCount(unreadCount + 1);
+      })
       .on("postgres_changes", { event: "DELETE", schema: "public", table: "live_chat_messages" }, ({ old: row }) => {
         const messageId = String(row.id);
         seenMessages.delete(messageId);
@@ -140,10 +163,17 @@
   openButtons.forEach((button) => {
     button.addEventListener("click", (event) => {
       event.preventDefault();
+      setUnreadCount(0);
       if (!dialog.open) dialog.showModal();
       connectChat();
       window.setTimeout(() => messageInput.focus(), 80);
     });
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key !== unreadKey) return;
+    unreadCount = Math.max(0, Number(event.newValue) || 0);
+    renderUnreadCount();
   });
 
   document.querySelector("#liveChatClose").addEventListener("click", () => dialog.close());

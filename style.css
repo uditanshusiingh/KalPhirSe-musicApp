@@ -300,7 +300,9 @@ body .wrap.player-page{padding-bottom:40px}
 .live-chat-button:after{content:"";position:absolute;top:-5px;right:-5px;width:10px;height:10px;border:2px solid #1b1210;border-radius:50%;background:#ed4a4a}
 .hero-utility-actions{width:min(650px,calc(100vw - 30px));display:flex;align-items:center;justify-content:center;gap:10px}
 .hero-action{display:inline-flex;flex:1 1 auto;min-width:0;min-height:42px;align-items:center;justify-content:center;gap:8px;padding:0 16px;border:1px solid rgba(220,202,183,.3);border-radius:999px;background:rgba(34,24,19,.74);box-shadow:0 5px 18px #0004;color:#f5eee7;font:600 13px Hind,system-ui,sans-serif;white-space:nowrap;cursor:pointer;backdrop-filter:blur(8px);transition:background .2s,transform .2s,border-color .2s}
-.chat-quick-link{color:#f5eee7;text-decoration:none}
+.chat-quick-link{position:relative;color:#f5eee7;text-decoration:none}
+.chat-unread-badge{position:absolute;top:-7px;right:-5px;display:inline-flex;min-width:19px;height:19px;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--theme-bg,#17110f);border-radius:999px;background:#ed394b;color:#fff;font:700 10px/1 Hind,system-ui,sans-serif;box-shadow:0 2px 8px #0008}
+.chat-unread-badge[hidden]{display:none}
 .hero-action:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.48);background:rgba(55,39,30,.9)}
 .hero-action.share-trigger:hover{border-color:rgba(37,211,102,.5);background:rgba(31,112,67,.32)}
 .hero-action.rain-toggle:hover{border-color:rgba(96,165,250,.55);background:rgba(43,82,139,.34)}

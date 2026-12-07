@@ -28,6 +28,77 @@ create policy "Chat users can send as themselves"
     and char_length(btrim(message)) between 1 and 500
   );
 
+create or replace function public.live_chat_message_allowed(p_message text)
+returns boolean
+language plpgsql
+immutable
+set search_path = public
+as $$
+declare
+  normalized text := lower(coalesce(p_message, ''));
+  blocked_terms text[] := array[
+    'fuck', 'fucker', 'fucking', 'motherfuck', 'motherfucker', 'shit', 'bullshit', 'bullsh*t',
+    'bitch', 'bitches', 'asshole', 'arsehole', 'bastard', 'bastards', 'cunt', 'dickhead',
+    'dumbass', 'jackass', 'dipshit', 'douchebag', 'prick', 'twat', 'wanker', 'whore', 'slut',
+    'chutiya', 'chutia', 'chutiy[a]?', 'harami', 'haraami', 'kamina', 'kameena', 'kamine',
+    'kutta', 'kutti', 'suar', 'suwar', 'chinal', 'chhinal', 'randwa', 'randi'
+  ];
+  blocked_term text;
+begin
+  -- Reject URLs, www links, email addresses, bare domains, and domains written with "dot".
+  if normalized ~ '(^|[^a-z0-9])((https?://|www\.)|([a-z0-9-]+\.)+[a-z]{2,}(/|[^a-z0-9-]|$)|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|[a-z0-9-]+[[:space:]]+(\(dot\)|\[dot\]|dot|period)[[:space:]]+[a-z]{2,}(/|[^a-z0-9-]|$))' then
+    return false;
+  end if;
+
+  foreach blocked_term in array blocked_terms loop
+    if normalized ~ ('(^|[^a-z])(' || blocked_term || ')([^a-z]|$)') then
+      return false;
+    end if;
+  end loop;
+
+  -- Common abusive chat abbreviations; also catch punctuation/spaces between letters.
+  if normalized ~ '(^|[^a-z])(b[.[:space:]_-]*c|m[.[:space:]_-]*c|b[.[:space:]_-]*s[.[:space:]_-]*d[.[:space:]_-]*k|b[.[:space:]_-]*k[.[:space:]_-]*l|m[.[:space:]_-]*k[.[:space:]_-]*c|m[.[:space:]_-]*k[.[:space:]_-]*l|b[.[:space:]_-]*k[.[:space:]_-]*c|f[.[:space:]_-]*c[.[:space:]_-]*k|s[.[:space:]_-]*h[.[:space:]_-]*t)([^a-z]|$)' then
+    return false;
+  end if;
+
+  -- Hindi script profanity, with Unicode-aware boundaries.
+  if normalized ~ '(^|[^ऀ-ॿ])(चूतिया|चुतिया|भोसड़ी|भोसडी|बहनचोद|बहनचो*द|मादरचोद|मदरचोद|गांड|गाँड|गांडू|रंडी|रंडवा|लंड|लौड़ा|लौड़ा|हरामी|कमीना|कमीन|कुत्ता|कुत्ती|सूअर|सुअर|छिनाल|चूत|साला|साली)([^ऀ-ॿ]|$)' then
+    return false;
+  end if;
+
+  -- Common Romanized Hindi abuse, including joined and spaced spellings.
+  if normalized ~ '(^|[^a-z])(bhen[[:space:]]?chod|behen[[:space:]]?chod|madar[[:space:]]?chod|mader[[:space:]]?chod|bhen[[:space:]]+ke[[:space:]]+lode|behen[[:space:]]+ke[[:space:]]+lode|maa[[:space:]]+ki[[:space:]]+chut|ma[[:space:]]+ki[[:space:]]+chut|gaand[[:space:]]?u?|harami|haraami|kamina|kameena|kamine|kutti?|s[u]?ar|chh?inal|randwa|randi|saala?)([^a-z]|$)' then
+    return false;
+  end if;
+
+  -- Reject common unsolicited promotions, referral/earning pitches, and group invites.
+  if normalized ~ '(^|[^a-z])(subscribe[[:space:]]+my|follow[[:space:]]+my|join[[:space:]]+(my|our)[[:space:]]+(group|channel|telegram|whatsapp)|dm[[:space:]]+me[[:space:]]+for|message[[:space:]]+me[[:space:]]+for|earn[[:space:]]+(easy|daily|quick|free)[[:space:]]+money|make[[:space:]]+money[[:space:]]+online|work[[:space:]]+from[[:space:]]+home|investment[[:space:]]+opportunity|crypto[[:space:]]+signals?|betting[[:space:]]+tips?|promo[[:space:]]+code|use[[:space:]]+my[[:space:]]+referral)([^a-z]|$)' then
+    return false;
+  end if;
+
+  return true;
+end;
+$$;
+
+create or replace function public.reject_live_chat_abuse()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.live_chat_message_allowed(new.message) then
+    raise exception 'Links, abusive language, and spam are not allowed in chat.';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists live_chat_content_filter on public.live_chat_messages;
+create trigger live_chat_content_filter
+  before insert or update of message on public.live_chat_messages
+  for each row execute function public.reject_live_chat_abuse();
+
 create or replace function public.limit_live_chat_rate()
 returns trigger
 language plpgsql

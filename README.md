@@ -41,7 +41,7 @@ Live Chat and the live visitor count use Supabase Realtime. They will connect af
 
 The visitor count appears as a number in the navbar on all theme pages and counts connected browser tabs across those pages. It shows `—` if Supabase is not configured or the Realtime connection is unavailable.
 
-Never put a `service_role` key in browser code. Anonymous visitors can read and send public chat messages; each browser signs in anonymously, and the database limits each identity to one message every two seconds. Names are user supplied and are not verified.
+Never put a `service_role` key in browser code. Anonymous visitors can read and send public chat messages; each browser signs in anonymously, and the database limits each identity to one message every two seconds. Links, common Hindi/English abusive terms, and common unsolicited promotion phrases are rejected both in the chat UI and by a database trigger. Names are user supplied and are not verified. Re-run `supabase/live-chat.sql` to apply database-side filtering.
 
 ## Playlists
 

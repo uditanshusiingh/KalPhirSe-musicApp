@@ -813,3 +813,15 @@ body.bhakti-page .diya-glow{filter:blur(4px) saturate(1.05)}
 @media(prefers-reduced-motion:reduce){body,body::before,.radio,.quote,.site-nav .online-pill,.site-nav .theme-picker>summary,.site-nav .nav-links a{transition:none}}
 .site-nav .online-pill[data-online-state="offline"] .live-dot{background:#9b938d;box-shadow:none}
 .site-nav .online-pill[data-online-state="online"] .live-dot{background:#57d38c;box-shadow:0 0 9px rgba(87,211,140,.78)}
+
+/* Balanced desktop navbar: remove the stray rule and give each group room. */
+@media(min-width:901px){
+  .masthead{width:100vw;margin:0 0 18px calc(50% - 50vw);padding:10px max(24px,calc((100vw - 1240px)/2));background:transparent;border:0;backdrop-filter:none}
+  .site-nav{width:min(1240px,calc(100vw - 48px));max-width:1240px;min-height:54px;grid-template-columns:minmax(100px,1fr) minmax(220px,auto) minmax(360px,1fr);gap:24px}
+  .site-nav .online-pill{width:76px;min-width:76px;height:42px;min-height:42px;justify-self:start;justify-content:center;gap:8px;padding:0 14px}
+  .site-nav .online-label{min-width:1ch;text-align:center;font-variant-numeric:tabular-nums}
+  .site-nav .theme-picker{width:clamp(220px,23vw,285px)}
+  .site-nav .theme-picker>summary{width:100%;height:42px;min-height:42px;padding:0 18px}
+  .site-nav>.nav-links{width:100%;justify-self:end;justify-content:flex-end;gap:10px}
+  .site-nav .nav-links .nav-action,.site-nav .nav-links .support-link{height:42px;min-height:42px;padding-inline:18px}
+}

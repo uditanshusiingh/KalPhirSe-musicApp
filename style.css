@@ -407,6 +407,31 @@ body.bhojpuri-page::before{background-image:url("assets/bhojpuri-bangers/Desktop
 @media(min-aspect-ratio:8/5) and (max-aspect-ratio:21/10){body.bhojpuri-page::before{background-image:url("assets/bhojpuri-bangers/Desktop Hero Banner.webp")}}
 @media(min-aspect-ratio:21/10) and (max-aspect-ratio:7/2){body.bhojpuri-page::before{background-image:url("assets/bhojpuri-bangers/Ultrawide Website Banner.webp")}}
 @media(min-aspect-ratio:7/2){body.bhojpuri-page::before{background-image:url("assets/bhojpuri-bangers/Slim Website Header Banner.webp")}}
+body.bhojpuri-page #danceFloorLights{position:fixed;inset:0;z-index:0;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .35s ease}
+body.bhojpuri-page.dance-floor-active #danceFloorLights{opacity:1}
+body.bhojpuri-page #danceFloorLights::before{position:absolute;inset:-45%;content:"";background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0deg 18deg,rgba(255,42,111,.22) 19deg 22deg,transparent 23deg 38deg,rgba(35,215,255,.2) 39deg 42deg,transparent 43deg 58deg,rgba(255,202,45,.2) 59deg 62deg,transparent 63deg 78deg);mix-blend-mode:screen;animation:dance-floor-beams 24s linear infinite}
+body.bhojpuri-page #danceFloorLights::after{position:absolute;inset:0;content:"";background:radial-gradient(ellipse at 12% 25%,rgba(255,34,115,.24),transparent 38%),radial-gradient(ellipse at 86% 68%,rgba(29,201,255,.25),transparent 40%),radial-gradient(ellipse at 53% 10%,rgba(255,205,40,.2),transparent 35%);background-size:140% 140%;mix-blend-mode:screen;animation:dance-floor-glow 5s ease-in-out infinite alternate}
+@keyframes dance-floor-beams{to{transform:rotate(360deg)}}
+@keyframes dance-floor-glow{to{transform:scale(1.08);filter:hue-rotate(45deg)}}
+
+/* Baraat Beats viewport artwork */
+body.baraat-page::before{background-image:url("assets/Shadi Masala/Desktop Hero Banner.webp");background-position:center;background-size:cover;background-repeat:no-repeat}
+@media(max-aspect-ratio:13/20){body.baraat-page::before{background-image:url("assets/Shadi Masala/Mobile Full-Screen Hero.webp")}}
+@media(min-aspect-ratio:13/20) and (max-aspect-ratio:9/10){body.baraat-page::before{background-image:url("assets/Shadi Masala/Sidebar & Mobile Card.webp")}}
+@media(min-aspect-ratio:9/10) and (max-aspect-ratio:11/10){body.baraat-page::before{background-image:url("assets/Shadi Masala/Square Thumbnail & Card.webp")}}
+@media(min-aspect-ratio:11/10) and (max-aspect-ratio:8/5){body.baraat-page::before{background-image:url("assets/Shadi Masala/Tablet & Blog Card.webp")}}
+@media(min-aspect-ratio:8/5) and (max-aspect-ratio:21/10){body.baraat-page::before{background-image:url("assets/Shadi Masala/Desktop Hero Banner.webp")}}
+@media(min-aspect-ratio:21/10) and (max-aspect-ratio:7/2){body.baraat-page::before{background-image:url("assets/Shadi Masala/Ultrawide Website Banner.webp")}}
+@media(min-aspect-ratio:7/2){body.baraat-page::before{background-image:url("assets/Shadi Masala/Slim Website Header Banner.webp")}}
+body.baraat-page #baraatModeFX{position:fixed;inset:0;z-index:0;overflow:hidden;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .35s ease,visibility .35s ease}
+body.baraat-page.baraat-mode-active #baraatModeFX{visibility:visible;opacity:1}
+body.baraat-page #baraatModeFX::before{position:absolute;inset:-45%;content:"";background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0deg 19deg,rgba(255,71,118,.2) 20deg 23deg,transparent 24deg 40deg,rgba(50,221,255,.2) 41deg 44deg,transparent 45deg 60deg,rgba(255,211,55,.22) 61deg 64deg,transparent 65deg 80deg);mix-blend-mode:screen;animation:baraat-lights-spin 26s linear infinite}
+body.baraat-page #baraatModeFX::after{position:absolute;inset:0;content:"";background:radial-gradient(ellipse at 15% 25%,rgba(255,48,104,.26),transparent 35%),radial-gradient(ellipse at 83% 65%,rgba(36,202,255,.25),transparent 39%),radial-gradient(ellipse at 50% 12%,rgba(255,204,39,.2),transparent 36%);mix-blend-mode:screen;animation:baraat-lights-pulse 4.5s ease-in-out infinite alternate}
+.baraat-confetti{position:absolute;top:-16px;z-index:1;width:8px;height:13px;border-radius:2px;background:var(--confetti-color);box-shadow:0 0 9px color-mix(in srgb,var(--confetti-color),transparent 35%);opacity:.9;animation:baraat-confetti-fall var(--confetti-duration) linear infinite paused}
+body.baraat-page.baraat-mode-active .baraat-confetti{animation-play-state:running}
+@keyframes baraat-lights-spin{to{transform:rotate(360deg)}}
+@keyframes baraat-lights-pulse{to{transform:scale(1.08);filter:hue-rotate(45deg)}}
+@keyframes baraat-confetti-fall{to{transform:translate3d(28px,115vh,0) rotate(760deg)}}
 
 /* Bhojpuri Bangers about section */
 .bhojpuri-about{position:relative;left:50%;width:min(1280px,calc(100vw - 32px));max-width:1280px;margin:60px 0 0;padding:clamp(48px,7vw,96px) clamp(22px,5vw,70px);transform:translateX(-50%);border:0;border-radius:0;background:#2c1e10;backdrop-filter:none;text-align:center}
@@ -438,6 +463,7 @@ body.bus-driver-page::before{display:none}
 .bus-controls-section{position:absolute;top:clamp(105px,16vh,160px);left:50%;z-index:12;width:min(880px,calc(100vw - 32px));margin:0;transform:translateX(-50%);color:#e6d8c5}
 .bus-controls-summary{display:flex;width:max-content;min-height:42px;align-items:center;justify-content:center;gap:9px;margin:0 auto;padding:0 17px;border:1px solid rgba(201,186,167,.26);border-radius:999px;background:rgba(24,17,13,.88);box-shadow:0 6px 20px #0006;color:#f0e3d0;font:600 12px Hind,system-ui,sans-serif;cursor:pointer;list-style:none;backdrop-filter:blur(10px)}
 .bus-controls-summary::-webkit-details-marker{display:none}
+.bus-driver-page .bus-controls-summary{display:none}
 .bus-controls-summary::after{content:"＋";color:#e9b83f;font-size:13px}
 .bus-controls-section[open]>.bus-controls-summary::after{content:"−"}
 .bus-controls-panel{max-height:calc(100dvh - 170px);margin-top:8px;padding:15px 18px;overflow-y:auto;border:1px solid rgba(201,186,167,.18);border-radius:18px;background:rgba(24,17,13,.9);box-shadow:0 16px 42px #0008;color:#e6d8c5;backdrop-filter:blur(12px)}
@@ -559,6 +585,8 @@ body .wrap.player-page #radio{animation:radio-gentle-float 4.8s ease-in-out infi
 @media(min-width:1025px) and (max-width:1040px) and (min-height:1360px) and (max-height:1390px){#about{margin-top:210px}}
 @media(min-width:955px) and (max-width:965px){body .wrap.player-page #radio{margin-top:calc(780px + 42px + clamp(62px,13vh,112px))}}
 @media(min-width:955px) and (max-width:965px) and (min-height:1420px) and (max-height:1460px){#about{margin-top:260px}}
+@media(min-width:1180px) and (max-width:1205px) and (min-height:1000px) and (max-height:1160px){body.bus-driver-page .wrap.player-page #radio{margin-top:530px}}
+@media(min-width:940px) and (max-width:970px) and (min-height:790px) and (max-height:930px){body.bus-driver-page .wrap.player-page #radio{margin-top:530px}}
 
 /* Keep the radio and its quote visible on the first screen on phones and tablets. */
 @media(max-width:900px){
@@ -582,10 +610,32 @@ body.bus-driver-page .about>p a:hover{color:#ffd66b}
 }
 .misc-control{position:relative;display:inline-flex;flex:0 0 auto;align-items:center}
 .misc-button{font-size:23px!important;line-height:1}
-.misc-popover{position:absolute;right:0;bottom:calc(100% + 10px);z-index:45;width:min(250px,calc(100vw - 32px));padding:14px;border:1px solid rgba(230,170,35,.55);border-radius:16px;background:rgba(25,15,11,.97);box-shadow:0 12px 32px #000b;color:#f1e9e1;text-align:left;backdrop-filter:blur(12px)}
+.misc-popover{position:absolute;right:0;bottom:calc(100% + 10px);z-index:45;width:min(250px,calc(100vw - 32px));max-height:min(70dvh,460px);overflow-y:auto;padding:14px;border:1px solid rgba(230,170,35,.55);border-radius:16px;background:rgba(25,15,11,.97);box-shadow:0 12px 32px #000b;color:#f1e9e1;text-align:left;backdrop-filter:blur(12px);scrollbar-width:none}
+.misc-popover::-webkit-scrollbar{display:none}
 .misc-popover[hidden]{display:none}
 .misc-label{display:block;margin:0 0 6px;color:#f2d58d;font-size:12px;font-weight:600}
-.misc-popover select{width:100%;min-height:36px;padding:5px 9px;border:1px solid rgba(230,170,35,.42);border-radius:8px;background:#20130f;color:#f1e9e1;font:500 12px Hind,system-ui,sans-serif}
+.sleep-picker{position:relative;z-index:2;width:100%}
+.sleep-picker>summary{display:flex;width:100%;min-height:36px;align-items:center;justify-content:space-between;padding:5px 9px;border:1px solid rgba(230,170,35,.42);border-radius:10px;background:#20130f;color:#f1e9e1;font:500 12px Hind,system-ui,sans-serif;cursor:pointer;list-style:none}
+.sleep-picker>summary::-webkit-details-marker{display:none}
+.sleep-picker>summary::after{content:"⌄";color:#e9b83f;font-size:16px}
+.sleep-picker[open]>summary::after{content:"⌃"}
+.sleep-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:5;display:grid;width:100%;gap:3px;margin:0;padding:6px;border:1px solid rgba(230,170,35,.42);border-radius:12px;background:rgba(22,8,5,.98);box-shadow:0 8px 20px #0008}
+.sleep-option{width:100%;min-height:32px;padding:5px 8px;border:0;border-radius:8px;background:transparent;color:#f1e9e1;text-align:left;font:500 12px Hind,system-ui,sans-serif;cursor:pointer}
+.sleep-option:hover,.sleep-option:focus-visible,.sleep-option[aria-selected="true"]{background:rgba(230,170,35,.16);color:#ffe5a1}
 .sleep-status{min-height:18px;margin:6px 0 0;color:#c9b9a7;font-size:11px;line-height:1.4}
 .misc-divider{height:1px;margin:10px 0;border:0;background:rgba(230,170,35,.25)}
-.misc-note{margin:0;color:#b9aa99;font-size:11px;line-height:1.45}
+.misc-option{display:flex;width:100%;min-height:36px;align-items:center;justify-content:flex-start;padding:6px 9px;border:1px solid rgba(230,170,35,.28);border-radius:8px;background:rgba(255,255,255,.055);color:#f1e9e1;text-align:left;font:500 12px Hind,system-ui,sans-serif;cursor:pointer}
+.misc-option:hover,.misc-option[aria-pressed="true"]{border-color:rgba(230,170,35,.6);background:rgba(230,170,35,.14);color:#ffe5a1}
+.misc-option:disabled{opacity:.5;cursor:not-allowed}
+.misc-option.is-saved{border-color:rgba(240,72,92,.55);color:#ff7181}
+.misc-option.heart-pop{animation:favorite-heart-pop .48s cubic-bezier(.2,.8,.3,1)}
+@keyframes favorite-heart-pop{0%{transform:scale(.84)}48%{transform:scale(1.12)}100%{transform:scale(1)}}
+.saved-tracks-dialog{width:min(460px,calc(100vw - 28px));max-height:min(75dvh,560px);overflow:auto;padding:24px 18px 18px;scrollbar-width:none}
+.saved-tracks-dialog::-webkit-scrollbar{display:none}
+.saved-tracks-dialog h2{margin:0 34px 14px 0;color:#ffe5a1;font-size:21px}
+.saved-tracks-list{display:grid;gap:7px}
+.saved-track-row{display:flex;gap:7px;align-items:stretch}
+.saved-track-play{flex:1;min-width:0;overflow:hidden;padding:10px 11px;border:1px solid rgba(230,170,35,.3);border-radius:9px;background:rgba(255,255,255,.05);color:#f1e9e1;text-align:left;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.saved-track-play:hover{background:rgba(230,170,35,.14);color:#ffe5a1}
+.saved-track-remove{width:38px;border:1px solid rgba(240,72,92,.3);border-radius:9px;background:rgba(240,72,92,.08);color:#ff7181;font-size:20px;cursor:pointer}
+.saved-tracks-empty{margin:8px 0 0;color:#c9b9a7}

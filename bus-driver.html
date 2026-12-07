@@ -39,6 +39,7 @@
               <a href="bus-driver.html">🚌 Bus Driver</a>
               <a href="bhojpuri-bangers.html">🐘 Bhojpuri Bangers</a>
               <a href="baraat-beats.html">💃 Baraat Beats</a>
+              <a href="bhakti-mode.html">🪔 Bhakti Mode</a>
             </div>
           </details>
           <div class="nav-links">
@@ -946,6 +947,11 @@
         busControls.open = !busControls.open;
         busControlsToggle.setAttribute("aria-expanded", String(busControls.open));
       };
+      document.addEventListener("click", (event) => {
+        if (!busControls.open || event.target.closest("#busControls, #busControlsToggle")) return;
+        busControls.open = false;
+        busControlsToggle.setAttribute("aria-expanded", "false");
+      });
 
       const supportDialog = $("#supportDialog");
       const openSupportDialog = () => {

@@ -39,6 +39,7 @@
               <a href="bus-driver.html">🚌 Bus Driver</a>
               <a href="bhojpuri-bangers.html">🐘 Bhojpuri Bangers</a>
               <a href="baraat-beats.html">💃 Baraat Beats</a>
+              <a href="bhakti-mode.html">🪔 Bhakti Mode</a>
             </div>
           </details>
           <div class="nav-links">
@@ -437,6 +438,7 @@
     <canvas id="rainCanvas" aria-hidden="true"></canvas>
     <div id="lightningFlashOverlay" aria-hidden="true"></div>
     <div id="danceFloorLights" aria-hidden="true"></div>
+    <audio id="danceFloorAudio" src="assets/bhojpuri-bangers/freesound_community-dj-beats-38545.mp3" preload="none" loop></audio>
     <button class="back-to-top" id="backToTop" type="button" aria-label="ऊपर जाएँ" title="ऊपर जाएँ" hidden>↑</button>
 
     <script>
@@ -948,12 +950,20 @@
       }
 
       const danceFloorToggle = $("#danceFloorToggle");
-      danceFloorToggle.onclick = () => {
+      const danceFloorAudio = $("#danceFloorAudio");
+      danceFloorAudio.volume = 0.05;
+      danceFloorToggle.onclick = async () => {
         const on = danceFloorToggle.getAttribute("aria-pressed") !== "true";
         danceFloorToggle.setAttribute("aria-pressed", String(on));
         danceFloorToggle.classList.toggle("active", on);
         document.body.classList.toggle("dance-floor-active", on);
         $("#danceFloorIcon").textContent = on ? "✨" : "🪩";
+        if (on) {
+          try { await danceFloorAudio.play(); } catch (error) { /* Browser may block playback; user can tap again. */ }
+        } else {
+          danceFloorAudio.pause();
+          danceFloorAudio.currentTime = 0;
+        }
       };
 
       const supportDialog = $("#supportDialog");

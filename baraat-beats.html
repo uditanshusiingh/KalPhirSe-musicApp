@@ -39,6 +39,7 @@
               <a href="bus-driver.html">🚌 Bus Driver</a>
               <a href="bhojpuri-bangers.html">🐘 Bhojpuri Bangers</a>
               <a href="baraat-beats.html">💃 Baraat Beats</a>
+              <a href="bhakti-mode.html">🪔 Bhakti Mode</a>
             </div>
           </details>
           <div class="nav-links">
@@ -383,11 +384,12 @@
     <canvas id="rainCanvas" aria-hidden="true"></canvas>
     <div id="lightningFlashOverlay" aria-hidden="true"></div>
     <div id="baraatModeFX" aria-hidden="true"></div>
+    <audio id="baraatModeAudio" src="assets/Shadi Masala/misterminocha-dhol-beats-141224.mp3" preload="none" loop></audio>
     <button class="back-to-top" id="backToTop" type="button" aria-label="ऊपर जाएँ" title="ऊपर जाएँ" hidden>↑</button>
 
     <script>
       /* ====== यहाँ अपनी सेटिंग बदलो ====== */
-      const PLAYLIST_ID = "PLAYLIST_ID"; // YouTube playlist link मिलने पर list= के बाद वाला हिस्सा डालें
+      const PLAYLIST_ID = "PLV0YUxf_jiuQ"; // Baraat Beats YouTube playlist
       /* =================================== */
 
       const $ = (s) => document.querySelector(s);
@@ -908,6 +910,8 @@
 
       const baraatModeToggle = $("#baraatModeToggle");
       const baraatModeFX = $("#baraatModeFX");
+      const baraatModeAudio = $("#baraatModeAudio");
+      baraatModeAudio.volume = 0.05;
       const confettiPalette = ["#ffcf33", "#ff4f87", "#34d8ff", "#8dff75", "#fff4dd", "#bd75ff"];
       for (let i = 0; i < 48; i++) {
         const confetti = document.createElement("i");
@@ -918,12 +922,18 @@
         confetti.style.animationDelay = `${Math.random() * -9}s`;
         baraatModeFX.append(confetti);
       }
-      baraatModeToggle.onclick = () => {
+      baraatModeToggle.onclick = async () => {
         const on = baraatModeToggle.getAttribute("aria-pressed") !== "true";
         baraatModeToggle.setAttribute("aria-pressed", String(on));
         baraatModeToggle.classList.toggle("active", on);
         document.body.classList.toggle("baraat-mode-active", on);
         $("#baraatModeIcon").textContent = on ? "✨" : "🎊";
+        if (on) {
+          try { await baraatModeAudio.play(); } catch (error) { /* Browser may block playback; user can tap again. */ }
+        } else {
+          baraatModeAudio.pause();
+          baraatModeAudio.currentTime = 0;
+        }
       };
 
       const supportDialog = $("#supportDialog");

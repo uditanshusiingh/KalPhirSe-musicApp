@@ -48,6 +48,8 @@ body{background:linear-gradient(180deg,rgba(15,11,9,.40),rgba(15,11,9,.62)),url(
 .nav-links a:hover{background:rgba(88,57,41,.92);border-color:rgba(255,255,255,.4)}
 .nav-links .support-link{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:0 17px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(25,20,18,.75);box-shadow:0 4px 12px #0004;color:#f3ebe4;font:600 12px Hind,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
 .nav-links .support-link{padding-inline:20px}
+@media(hover:hover){.nav-links .support-link{transition:transform .18s ease,border-color .18s ease,background-color .18s ease,box-shadow .18s ease,color .18s ease}.nav-links .support-link:hover{transform:translateY(-1px);border-color:rgba(240,68,82,.62);background:rgba(94,35,32,.84);box-shadow:0 6px 17px rgba(240,68,82,.24);color:#fff}.nav-links .support-link:hover .support-heart{transform:scale(1.16)}}
+.nav-links .support-heart{display:inline-block;transition:transform .18s ease}
 .brand{margin-top:5px}
 body.alt-theme{background-image:linear-gradient(180deg,rgba(59,24,17,.56),rgba(28,14,11,.72)),url("assets/backgrounds/image.png")}
 @media(max-width:680px){.masthead{margin:0 -14px 18px;padding:8px 14px 10px}.site-nav{grid-template-columns:1fr auto;gap:9px 10px}.online-pill{padding:8px 11px}.theme-toggle{grid-column:2;grid-row:1;min-width:150px;padding:9px 13px}.nav-links{grid-column:1/-1;grid-row:2;justify-self:center;gap:7px}.nav-links a{min-height:37px;padding:0 13px}.nav-links .support-link{padding-inline:15px}.brand{margin-top:9px}}
@@ -423,6 +425,15 @@ body.baraat-page::before{background-image:url("assets/Shadi Masala/Desktop Hero 
 @media(min-aspect-ratio:8/5) and (max-aspect-ratio:21/10){body.baraat-page::before{background-image:url("assets/Shadi Masala/Desktop Hero Banner.webp")}}
 @media(min-aspect-ratio:21/10) and (max-aspect-ratio:7/2){body.baraat-page::before{background-image:url("assets/Shadi Masala/Ultrawide Website Banner.webp")}}
 @media(min-aspect-ratio:7/2){body.baraat-page::before{background-image:url("assets/Shadi Masala/Slim Website Header Banner.webp")}}
+/* Bhakti Mode viewport artwork */
+body.bhakti-page::before{background-image:url("assets/bhakti-song/Desktop Hero Banner.webp");background-position:center;background-size:cover;background-repeat:no-repeat}
+@media(max-aspect-ratio:13/20){body.bhakti-page::before{background-image:url("assets/bhakti-song/Mobile Full-Screen Hero.webp")}}
+@media(min-aspect-ratio:13/20) and (max-aspect-ratio:9/10){body.bhakti-page::before{background-image:url("assets/bhakti-song/Sidebar & Mobile Card.webp")}}
+@media(min-aspect-ratio:9/10) and (max-aspect-ratio:11/10){body.bhakti-page::before{background-image:url("assets/bhakti-song/Square Thumbnail & Card.webp")}}
+@media(min-aspect-ratio:11/10) and (max-aspect-ratio:8/5){body.bhakti-page::before{background-image:url("assets/bhakti-song/Tablet & Blog Card.webp")}}
+@media(min-aspect-ratio:8/5) and (max-aspect-ratio:21/10){body.bhakti-page::before{background-image:url("assets/bhakti-song/Desktop Hero Banner.webp")}}
+@media(min-aspect-ratio:21/10) and (max-aspect-ratio:7/2){body.bhakti-page::before{background-image:url("assets/bhakti-song/Ultrawide Website Banner.webp")}}
+@media(min-aspect-ratio:7/2){body.bhakti-page::before{background-image:url("assets/bhakti-song/Slim Website Header Banner.webp")}}
 body.baraat-page #baraatModeFX{position:fixed;inset:0;z-index:0;overflow:hidden;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .35s ease,visibility .35s ease}
 body.baraat-page.baraat-mode-active #baraatModeFX{visibility:visible;opacity:1}
 body.baraat-page #baraatModeFX::before{position:absolute;inset:-45%;content:"";background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0deg 19deg,rgba(255,71,118,.2) 20deg 23deg,transparent 24deg 40deg,rgba(50,221,255,.2) 41deg 44deg,transparent 45deg 60deg,rgba(255,211,55,.22) 61deg 64deg,transparent 65deg 80deg);mix-blend-mode:screen;animation:baraat-lights-spin 26s linear infinite}

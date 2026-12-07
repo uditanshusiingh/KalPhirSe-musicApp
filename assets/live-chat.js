@@ -105,6 +105,12 @@
     subscription = client
       .channel("public-live-chat")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "live_chat_messages" }, ({ new: row }) => renderMessage(row))
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "live_chat_messages" }, ({ old: row }) => {
+        const messageId = String(row.id);
+        seenMessages.delete(messageId);
+        messages.querySelector(`[data-message-id="${messageId}"]`)?.remove();
+        if (!messages.querySelector(".live-chat-message")) empty.hidden = false;
+      })
       .subscribe((state) => {
         if (state === "SUBSCRIBED") setStatus("Connected · messages are live", true);
         if (state === "CHANNEL_ERROR" || state === "TIMED_OUT") setStatus("Connection lost · trying again…");

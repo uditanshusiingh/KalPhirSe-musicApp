@@ -29,7 +29,7 @@ Live Chat and the live visitor count use Supabase Realtime. They will connect af
 
 1. Create a Supabase project.
 2. In **Authentication → Sign In / Providers**, enable **Anonymous Sign-Ins**.
-3. Open **SQL Editor** and run [`supabase/live-chat.sql`](supabase/live-chat.sql).
+3. Open **SQL Editor** and run [`supabase/live-chat.sql`](supabase/live-chat.sql). It also creates a Supabase Cron job that clears all chat messages every six hours.
 4. Copy the project URL and the public **publishable** key (or legacy anon key) into `assets/live-chat-config.js`:
 
    ```js

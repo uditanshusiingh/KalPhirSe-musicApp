@@ -177,7 +177,7 @@
               aria-label="गाना चलाएँ"
               aria-pressed="false"
             >
-              ▶
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13L19 12z" fill="currentColor" /></svg>
             </button>
             <button class="sm" id="next" aria-label="अगला गाना">&#9197;</button>
             <div class="volume-control">
@@ -438,7 +438,9 @@
       }
       function setOn(on) {
         $("#radio").classList.toggle("on", on);
-        $("#play").textContent = on ? "⏸" : "▶";
+        $("#play").innerHTML = on
+          ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg>'
+          : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13L19 12z" fill="currentColor" /></svg>';
         $("#play").setAttribute("aria-label", on ? "गाना रोकें" : "गाना चलाएँ");
         $("#play").setAttribute("aria-pressed", on ? "true" : "false");
       }

@@ -590,7 +590,8 @@ body .wrap.player-page #radio{animation:radio-gentle-float 4.8s ease-in-out infi
   .seek-row input{width:auto;min-width:0;max-width:100%;flex:1 1 0}
   .player-actions{min-width:0;justify-content:center;gap:clamp(5px,2vw,9px)}
   .player-actions .sm{width:clamp(34px,10vw,42px);height:clamp(34px,10vw,42px);flex:0 0 auto}
-  .radio .play{width:clamp(43px,12vw,50px);min-width:clamp(43px,12vw,50px);height:clamp(43px,12vw,50px);flex:0 0 auto}
+  .radio .play{width:clamp(43px,12vw,50px);min-width:clamp(43px,12vw,50px);height:clamp(43px,12vw,50px);aspect-ratio:1;flex:0 0 auto;padding:0;border-radius:50%;display:grid;place-items:center;line-height:1;letter-spacing:0}
+  .radio .play svg{display:block;width:22px;height:22px;flex:none}
   .volume-popover{right:50%;transform:translateX(50%)}
   .support-dialog{width:calc(100vw - 20px);padding:12px clamp(12px,4vw,22px) 10px}
   .support-qr{height:min(30dvh,240px);max-width:min(64vw,300px)}

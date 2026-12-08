@@ -56,6 +56,8 @@ Bhojpuri Bangers now streams audio files from the public `KalPhirSe` bucket's `b
 
 Bus Driver streams audio files from the same bucket's `bus-driver/` folder and discovers new files on page load. If Supabase denies folder listing, run [`supabase/bus-driver-storage.sql`](supabase/bus-driver-storage.sql) in the SQL Editor. Add audio files to that folder and reload the page.
 
+Baraat Beats streams audio files from the same bucket's `baraat-beats/` folder and discovers new files on page load. If Supabase denies folder listing, run [`supabase/baraat-beats-storage.sql`](supabase/baraat-beats-storage.sql) in the SQL Editor. Add audio files to that folder and reload the page.
+
 ## Assets
 
 - `assets/backgrounds/` contains the Kal Phir Se background variants.

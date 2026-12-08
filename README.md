@@ -1,13 +1,12 @@
 # Kal Phir Se
 
-A responsive radio website with multiple music themes. Most themes play through YouTube's embedded player; the Demo theme uses audio files served from Supabase Storage.
+A responsive radio website with multiple music themes. Depending on the theme, audio streams from YouTube or Supabase Storage.
 
 ## Themes
 
 - **Kal Phir Se** — `index.html`, with the Bollywood playlist and responsive radio player.
 - **Bhojpuri Bangers** — `bhojpuri-bangers.html`, with a Bhojpuri playlist, responsive artwork, and Bhojpuri quote cards.
 - **Bus Driver** — `bus-driver.html`, with an animated low-poly Indian highway background, speed, lighting, dust, and bus livery controls over the scene.
-- **Demo** — `demo.html`, a Bhojpuri radio page with a native audio player and a 15-track Supabase Storage playlist.
 
 Use **Change Theme** in the navigation to switch between the radio themes.
 
@@ -23,7 +22,6 @@ Then open <http://localhost:8000/>. The theme pages are available at:
 
 - <http://localhost:8000/bhojpuri-bangers.html>
 - <http://localhost:8000/bus-driver.html>
-- <http://localhost:8000/demo.html>
 
 ## Live Chat setup
 
@@ -32,7 +30,8 @@ Live Chat and the live visitor count use Supabase Realtime. They will connect af
 1. Create a Supabase project.
 2. In **Authentication → Sign In / Providers**, enable **Anonymous Sign-Ins**.
 3. Open **SQL Editor** and run [`supabase/live-chat.sql`](supabase/live-chat.sql). It also creates a Supabase Cron job that clears all chat messages every six hours.
-4. Copy the project URL and the public **publishable** key (or legacy anon key) into `assets/live-chat-config.js`:
+4. Run [`supabase/website-suggestions.sql`](supabase/website-suggestions.sql) to create the private suggestion inbox. Run it after `live-chat.sql` because it reuses the same content filter.
+5. Copy the project URL and the public **publishable** key (or legacy anon key) into `assets/live-chat-config.js`:
 
    ```js
    window.LIVE_CHAT_CONFIG = {
@@ -45,13 +44,17 @@ The visitor count appears as a number in the navbar on all theme pages and count
 
 Never put a `service_role` key in browser code. Anonymous visitors can read and send public chat messages; each browser signs in anonymously, and the database limits each identity to one message every two seconds. Links, common Hindi/English abusive terms, and common unsolicited promotion phrases are rejected both in the chat UI and by a database trigger. Names are user supplied and are not verified. Re-run `supabase/live-chat.sql` to apply database-side filtering.
 
+The **Suggestion** button opens a private chat-style form. Suggestions use the same link, abuse, and spam filters as Live Chat and are stored in `public.website_suggestions`; visitors can submit but cannot read the inbox. Review submissions in Supabase **Table Editor → website_suggestions**. Each anonymous session can submit at most one suggestion every 30 seconds.
+
 ## Playlists
 
-The YouTube playlist IDs are set near the top of each page's script:
+The Kal Phir Se YouTube playlist ID is set near the top of its page script:
 
 - Kal Phir Se: `PLIe5yDqy9hn4` in `index.html`
-- Bhojpuri Bangers: `PLHbA-0asZ05w` in `bhojpuri-bangers.html`
-- Demo: Supabase Storage audio URLs in `demo.html`
+
+Bhojpuri Bangers now streams audio files from the public `KalPhirSe` bucket's `bhojpuri-bangers/` folder. It discovers audio files in that folder on page load and shuffles them. If the folder cannot be listed, run [`supabase/bhojpuri-bangers-storage.sql`](supabase/bhojpuri-bangers-storage.sql) in the Supabase SQL Editor; the policy only permits listing this folder. Add more audio files to that folder and reload the page.
+
+Bus Driver streams audio files from the same bucket's `bus-driver/` folder and discovers new files on page load. If Supabase denies folder listing, run [`supabase/bus-driver-storage.sql`](supabase/bus-driver-storage.sql) in the SQL Editor. Add audio files to that folder and reload the page.
 
 ## Assets
 

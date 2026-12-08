@@ -26,7 +26,9 @@
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="assets/live-chat-config.js"></script>
     <script defer src="assets/live-presence.js"></script>
+    <script defer src="assets/chat-message-rules.js"></script>
     <script defer src="assets/live-chat.js"></script>
+    <script defer src="assets/suggestion-box.js"></script>
   </head>
   <body class="baraat-page">
     <div class="wrap player-page">
@@ -44,16 +46,14 @@
               <a href="bhojpuri-bangers.html">🐘 Bhojpuri Bangers</a>
               <a href="baraat-beats.html">💃 Baraat Beats</a>
               <a href="bhakti-mode.html">🪔 Bhakti Mode</a>
-              <a href="demo.html">🎧 Demo</a>
             </div>
           </details>
           <div class="nav-links">
             <a class="nav-action" href="#about">About</a>
             <a class="nav-action" href="#faq">FAQ</a>
-            <button class="support-link" id="supportTrigger" type="button">
-              <span class="support-label">Support us</span>
-              <span class="support-heart" aria-hidden="true">❤️</span>
-            </button>
+            <a class="support-link suggestion-trigger" href="#suggestionDialog" aria-label="Send a website suggestion" title="Send a website suggestion">
+              💡 Suggestion
+            </a>
           </div>
         </nav>
       </header>
@@ -941,7 +941,6 @@
       const openSupportDialog = () => {
         if (!supportDialog.open) supportDialog.showModal();
       };
-      $("#supportTrigger").onclick = openSupportDialog;
       $("#supportClose").onclick = () => supportDialog.close();
       $("#supportDismiss").onclick = () => supportDialog.close();
       supportDialog.addEventListener("click", (e) => {

@@ -26,7 +26,9 @@
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="assets/live-chat-config.js"></script>
     <script defer src="assets/live-presence.js"></script>
+    <script defer src="assets/chat-message-rules.js"></script>
     <script defer src="assets/live-chat.js"></script>
+    <script defer src="assets/suggestion-box.js"></script>
   </head>
   <body class="bhojpuri-page">
     <div class="wrap player-page">
@@ -44,16 +46,14 @@
               <a href="bhojpuri-bangers.html">🐘 Bhojpuri Bangers</a>
               <a href="baraat-beats.html">💃 Baraat Beats</a>
               <a href="bhakti-mode.html">🪔 Bhakti Mode</a>
-              <a href="demo.html">🎧 Demo</a>
             </div>
           </details>
           <div class="nav-links">
             <a class="nav-action" href="#about">About</a>
             <a class="nav-action" href="#faq">FAQ</a>
-            <button class="support-link" id="supportTrigger" type="button">
-              <span class="support-label">Support us</span>
-              <span class="support-heart" aria-hidden="true">❤️</span>
-            </button>
+            <a class="support-link suggestion-trigger" href="#suggestionDialog" aria-label="Send a website suggestion" title="Send a website suggestion">
+              💡 Suggestion
+            </a>
           </div>
         </nav>
       </header>
@@ -229,15 +229,7 @@
               </div>
             </div>
           </div>
-          <div class="tv hide" id="tv">
-            <iframe
-              id="yt"
-              title="YouTube player"
-              allow="autoplay; encrypted-media; picture-in-picture"
-              referrerpolicy="strict-origin-when-cross-origin"
-              allowfullscreen
-            ></iframe>
-          </div>
+          <audio id="bhojpuriAudio" preload="metadata" playsinline></audio>
           <p class="msg" id="msg" hidden></p>
         </section>
 
@@ -352,14 +344,14 @@
           <details>
             <summary>क्या इसे इस्तेमाल करना मुफ्त है?</summary>
             <p>
-              हाँ। सुनने के लिए account या app की जरूरत नहीं है। गाने YouTube के
-              embedded player से stream होते हैं।
+              हाँ। सुनने के लिए account या app की जरूरत नहीं है। गाने Supabase Storage
+              से stream होते हैं।
             </p>
           </details>
           <details>
             <summary>कौन से गाने बजते हैं?</summary>
             <p>
-              Player में configured YouTube playlist के गाने shuffle पर चलते हैं।
+              Bhojpuri Bangers Storage folder के गाने shuffle पर चलते हैं।
               गानों के अधिकार उनके labels, composers और performers के पास रहते हैं।
             </p>
           </details>
@@ -370,9 +362,8 @@
           <details>
             <summary>गाना नहीं चल रहा—क्या करूँ?</summary>
             <p>
-              Internet connection देखें और page refresh करें। कुछ YouTube videos embed
-              नहीं हो पाते या playlist private/unavailable हो सकती है। Player पर दिखने
-              वाला error message मदद करेगा।
+              Internet connection देखें और page refresh करें। अगर audio files न खुलें,
+              तो Supabase bucket access और folder का नाम जाँचें।
             </p>
           </details>
           <details>
@@ -425,9 +416,8 @@
             </a>
           </div>
           <p class="site-disclaimer">
-            Disclaimer: Audio plays through YouTube's embedded player. Nothing is
-            hosted on this site, and all rights stay with the labels, composers and
-            performers. Song credits are put together from film soundtrack listings.
+            Disclaimer: Audio streams from Supabase Storage. All music rights belong
+            to the respective labels, composers and performers.
           </p>
           <p class="site-contact">
             contact:
@@ -443,9 +433,8 @@
     <button class="back-to-top" id="backToTop" type="button" aria-label="ऊपर जाएँ" title="ऊपर जाएँ" hidden>↑</button>
 
     <script>
-      /* ====== यहाँ अपनी सेटिंग बदलो ====== */
-      const PLAYLIST_ID = "PLHbA-0asZ05w"; // Bhojpuri Bangers YouTube playlist
-      /* =================================== */
+      const STORAGE_BUCKET = "KalPhirSe";
+      const STORAGE_FOLDER = "bhojpuri-bangers";
 
       const $ = (s) => document.querySelector(s);
       const themePicker = $(".theme-picker");
@@ -482,7 +471,11 @@
         started = false,
         unavailableSkips = 0,
         vol = store.get("vol", 60);
-      const configured = !PLAYLIST_ID.startsWith("PLAYLIST_ID");
+      let configured = false;
+      const audio = $("#bhojpuriAudio");
+      const tracks = [];
+      const trackState = { index: -1, shuffle: true, loop: true };
+      window.YT = { PlayerState: { ENDED: 0, PLAYING: 1, PAUSED: 2 } };
 
       function say(t) {
         const m = $("#msg");
@@ -496,84 +489,131 @@
         $("#play").setAttribute("aria-pressed", on ? "true" : "false");
       }
 
-      if (location.protocol === "file:") {
-        say("Error 153 से बचने के लिए इसे file की तरह मत खोलो। localhost या Vercel लिंक से खोलो।");
+      function currentTrack() { return tracks[trackState.index] || null; }
+      function randomTrackIndex() {
+        if (tracks.length < 2) return 0;
+        let index = trackState.index;
+        while (index === trackState.index) index = Math.floor(Math.random() * tracks.length);
+        return index;
       }
-      if (configured) {
-        const origin = location.protocol.startsWith("http")
-          ? "&origin=" + encodeURIComponent(location.origin)
-          : "";
-        $("#yt").src =
-          "https://www.youtube.com/embed/videoseries?list=" +
-          encodeURIComponent(PLAYLIST_ID) +
-          "&enablejsapi=1&playsinline=1&rel=0&modestbranding=1" +
-          origin;
-        const s = document.createElement("script");
-        s.src = "https://www.youtube.com/iframe_api";
-        document.head.appendChild(s);
-      } else {
-        say("script में PLAYLIST_ID बदलो, तब गाने चलेंगे।");
+      function nextTrackIndex() {
+        if (trackState.index < 0) return Math.floor(Math.random() * tracks.length);
+        return trackState.shuffle ? randomTrackIndex() : (trackState.index + 1) % tracks.length;
+      }
+      function loadTrack(index, autoplay = true) {
+        if (!tracks.length) return;
+        trackState.index = (index + tracks.length) % tracks.length;
+        const track = currentTrack();
+        audio.pause();
+        audio.src = track.url;
+        audio.load();
+        if (autoplay) {
+          started = true;
+          audio.play().catch(() => say("गाना नहीं चल पाया। Supabase audio access जाँचें।"));
+        }
+        mediaUpdate();
       }
 
-      const ERR = {
-        2: "लिंक/ID गलत है।",
-        5: "प्लेयर में गड़बड़ी हुई, पेज रीफ्रेश करो।",
-        100: "प्लेलिस्ट या वीडियो नहीं मिला। ID अधूरी हो सकती है या प्लेलिस्ट Private है।",
-        101: "इस वीडियो के मालिक ने एम्बेड बंद रखा है।",
-        150: "इस वीडियो के मालिक ने एम्बेड बंद रखा है।",
-        153: "YouTube को पेज का referrer नहीं मिला। Incognito में, बिना extensions के खोलकर देखो।",
+      player = {
+        getPlayerState: () => audio.ended ? YT.PlayerState.ENDED : audio.paused ? YT.PlayerState.PAUSED : YT.PlayerState.PLAYING,
+        getVideoData: () => {
+          const track = currentTrack();
+          return track ? { video_id: track.url, title: track.title, url: track.url, cover: track.cover } : null;
+        },
+        getPlaylist: () => tracks.map((track) => track.url),
+        getDuration: () => Number.isFinite(audio.duration) ? audio.duration : 0,
+        getCurrentTime: () => audio.currentTime || 0,
+        setVolume: (value) => { audio.volume = Math.max(0, Math.min(100, Number(value) || 0)) / 100; },
+        mute: () => { audio.muted = true; },
+        unMute: () => { audio.muted = false; },
+        seekTo: (seconds) => { if (Number.isFinite(audio.duration)) audio.currentTime = seconds; },
+        setLoop: (value) => { trackState.loop = Boolean(value); },
+        setShuffle: (value) => { trackState.shuffle = Boolean(value); },
+        playVideoAt: (index) => loadTrack(index),
+        playVideo: () => {
+          if (trackState.index < 0) loadTrack(Math.floor(Math.random() * tracks.length));
+          else audio.play().catch(() => say("गाना नहीं चल पाया। Supabase audio access जाँचें।"));
+        },
+        pauseVideo: () => audio.pause(),
+        nextVideo: () => loadTrack(nextTrackIndex()),
+        previousVideo: () => audio.currentTime > 3 ? audio.currentTime = 0 : loadTrack(trackState.index - 1),
+        loadVideoById: (url) => {
+          const index = tracks.findIndex((track) => track.url === url);
+          if (index >= 0) loadTrack(index);
+        },
       };
 
-      window.onYouTubeIframeAPIReady = function () {
-        player = new YT.Player("yt", {
-          events: {
-            onReady: () => {
-              ready = true;
-              player.setVolume(vol);
-              mediaUpdate();
-            },
-            onStateChange: (e) => {
-              const st = e.data;
-              if (st === YT.PlayerState.PLAYING) {
-                unavailableSkips = 0;
-                say("");
-                setOn(true);
-                mediaUpdate();
-                const t = player.getVideoData().title;
-                if (t) $("#now").textContent = t;
-              } else if (st === YT.PlayerState.PAUSED) {
-                setOn(false);
-              } else if (st === YT.PlayerState.ENDED && stopAfterCurrent) {
-                finishStopAfterSong();
-              }
-            },
-            onError: (e) => {
-              const playlist = player.getPlaylist();
-              const canSkip = [100, 101, 150].includes(e.data);
-              if (
-                canSkip &&
-                playlist &&
-                playlist.length > 1 &&
-                unavailableSkips < playlist.length
-              ) {
-                unavailableSkips++;
-                say("यह गाना उपलब्ध नहीं है। अगला गाना चला रहे हैं…");
-                try {
-                  player.nextVideo();
-                } catch (error) {
-                  say("Error " + e.data + ": " + (ERR[e.data] || "कुछ गड़बड़ हुई।"));
-                }
-              } else {
-                say("Error " + e.data + ": " + (ERR[e.data] || "कुछ गड़बड़ हुई।"));
-              }
-            },
-          },
+      audio.addEventListener("playing", () => {
+        started = true;
+        unavailableSkips = 0;
+        say("");
+        setOn(true);
+        mediaUpdate();
+      });
+      audio.addEventListener("pause", () => { if (!audio.ended) setOn(false); });
+      audio.addEventListener("ended", () => {
+        if (stopAfterCurrent) finishStopAfterSong();
+        else if (trackState.loop) player.nextVideo();
+        else setOn(false);
+      });
+      audio.addEventListener("error", () => {
+        if (!tracks.length) return;
+        unavailableSkips++;
+        if (unavailableSkips < tracks.length) {
+          say("यह audio file नहीं खुली। अगला गाना चला रहे हैं…");
+          window.setTimeout(() => loadTrack(nextTrackIndex(), started), 350);
+        } else {
+          setOn(false);
+          say("Audio files नहीं खुलीं। Storage folder और public access जाँचें।");
+        }
+      });
+      audio.addEventListener("loadedmetadata", mediaUpdate);
+
+      async function loadStorageTracks() {
+        const config = window.LIVE_CHAT_CONFIG || {};
+        if (!config.supabaseUrl || !config.publishableKey || !window.supabase?.createClient) {
+          throw new Error("Supabase config load नहीं हुआ।");
+        }
+        const storageClient = window.supabase.createClient(config.supabaseUrl, config.publishableKey);
+        let offset = 0;
+        while (true) {
+          const { data, error } = await storageClient.storage.from(STORAGE_BUCKET).list(STORAGE_FOLDER, {
+            limit: 1000,
+            offset,
+            sortBy: { column: "name", order: "asc" },
+          });
+          if (error) throw error;
+          const files = data || [];
+          files
+            .filter((file) => /\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i.test(file.name))
+            .forEach((file) => {
+              const path = `${STORAGE_FOLDER}/${file.name}`;
+              const { data: publicData } = storageClient.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+              const title = file.name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").replace(/\s+/g, " ").trim();
+              tracks.push({ title, url: publicData.publicUrl, cover: "assets/bhojpuri-bangers/Square Thumbnail and Card.webp" });
+            });
+          if (files.length < 1000) break;
+          offset += files.length;
+        }
+        if (!tracks.length) throw new Error(`Storage folder “${STORAGE_FOLDER}” में audio files नहीं मिलीं।`);
+        configured = true;
+        ready = true;
+        player.setVolume(vol);
+        trackState.index = Math.floor(Math.random() * tracks.length);
+        loadTrack(trackState.index, false);
+        say(`${tracks.length} Bhojpuri songs ready हैं।`);
+        window.setTimeout(() => say(""), 2800);
+      }
+      document.addEventListener("DOMContentLoaded", () => {
+        loadStorageTracks().catch((error) => {
+          console.error("Bhojpuri Storage playlist load failed:", error);
+          say(error.message || "Songs load नहीं हुए। Storage folder permissions जाँचें।");
         });
-      };
+      }, { once: true });
 
       $("#play").onclick = () => {
         if (!configured) {
-          say("script में PLAYLIST_ID बदलो, तब गाने चलेंगे।");
+          say("Bhojpuri Bangers folder se gaane load ho rahe hain…");
           return;
         }
         if (!ready) {
@@ -590,7 +630,7 @@
           started = true;
           player.setLoop(true);
           player.setShuffle(true);
-          player.playVideoAt(0);
+          player.playVideoAt(trackState.index >= 0 ? trackState.index : Math.floor(Math.random() * tracks.length));
         } else {
           player.playVideo();
         }
@@ -971,7 +1011,6 @@
       const openSupportDialog = () => {
         if (!supportDialog.open) supportDialog.showModal();
       };
-      $("#supportTrigger").onclick = openSupportDialog;
       $("#supportClose").onclick = () => supportDialog.close();
       $("#supportDismiss").onclick = () => supportDialog.close();
       supportDialog.addEventListener("click", (e) => {
@@ -1002,7 +1041,7 @@
         return {
           id: data.video_id,
           title: data.title || "Untitled song",
-          url: "https://www.youtube.com/watch?v=" + data.video_id,
+          url: data.url || data.video_id,
         };
       }
 
@@ -1066,7 +1105,7 @@
         refreshFavoriteButton(d.video_id ? { id: d.video_id } : null);
         if (d.title) $("#now").textContent = d.title;
         if (!d.video_id) return;
-        const art = "https://i.ytimg.com/vi/" + d.video_id + "/hqdefault.jpg";
+        const art = d.cover || "https://i.ytimg.com/vi/" + d.video_id + "/hqdefault.jpg";
         const c = $("#cover");
         c.src = art;
         c.hidden = false;
@@ -1074,7 +1113,7 @@
           navigator.mediaSession.metadata = new MediaMetadata({
             title: d.title || "Bhojpuri Bangers",
             artist: "Bhojpuri Bangers",
-            artwork: [{ src: art, sizes: "480x360", type: "image/jpeg" }],
+            artwork: [{ src: art, sizes: "512x512", type: art.endsWith(".webp") ? "image/webp" : "image/jpeg" }],
           });
         }
       }

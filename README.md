@@ -1,12 +1,13 @@
 # Kal Phir Se
 
-A responsive Bollywood radio website for revisiting the songs and memories of the 2000s. Audio plays through YouTube's embedded player; the site does not host music files.
+A responsive radio website with multiple music themes. Most themes play through YouTube's embedded player; the Demo theme uses audio files served from Supabase Storage.
 
 ## Themes
 
 - **Kal Phir Se** — `index.html`, with the Bollywood playlist and responsive radio player.
 - **Bhojpuri Bangers** — `bhojpuri-bangers.html`, with a Bhojpuri playlist, responsive artwork, and Bhojpuri quote cards.
 - **Bus Driver** — `bus-driver.html`, with an animated low-poly Indian highway background, speed, lighting, dust, and bus livery controls over the scene.
+- **Demo** — `demo.html`, a Bhojpuri radio page with a native audio player and a 15-track Supabase Storage playlist.
 
 Use **Change Theme** in the navigation to switch between the radio themes.
 
@@ -22,6 +23,7 @@ Then open <http://localhost:8000/>. The theme pages are available at:
 
 - <http://localhost:8000/bhojpuri-bangers.html>
 - <http://localhost:8000/bus-driver.html>
+- <http://localhost:8000/demo.html>
 
 ## Live Chat setup
 
@@ -49,6 +51,7 @@ The YouTube playlist IDs are set near the top of each page's script:
 
 - Kal Phir Se: `PLIe5yDqy9hn4` in `index.html`
 - Bhojpuri Bangers: `PLHbA-0asZ05w` in `bhojpuri-bangers.html`
+- Demo: Supabase Storage audio URLs in `demo.html`
 
 ## Assets
 

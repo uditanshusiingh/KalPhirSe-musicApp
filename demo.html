@@ -1,0 +1,1237 @@
+﻿<!doctype html>
+<html lang="hi" translate="no" class="notranslate">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="google" content="notranslate" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Demo Radio | Bhojpuri Hits</title>
+    <meta
+      name="description"
+      content="Demo Radio पर Bhojpuri songs की playlist सुनिए।"
+    />
+    <meta property="og:title" content="Demo Radio | Bhojpuri Hits" />
+    <meta property="og:description" content="Bhojpuri hits, one playlist." />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#170e20" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="assets/icons/icon-192.png" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Hind:wght@400;600&family=Oswald:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="assets/live-chat-config.js"></script>
+    <script defer src="assets/live-presence.js"></script>
+    <script defer src="assets/live-chat.js"></script>
+  </head>
+  <body class="demo-page">
+    <div class="wrap player-page">
+      <header class="masthead">
+        <nav class="site-nav" aria-label="मुख्य नेविगेशन">
+          <span class="online-pill">
+            <i class="live-dot"></i>
+            <span class="online-label" id="onlineCount" aria-live="polite" aria-label="Visitor count loading">—</span>
+          </span>
+          <details class="theme-picker">
+            <summary>Change Theme</summary>
+            <div class="theme-menu" aria-label="Theme options">
+              <a href="index.html">🎵 Kal Phir Se</a>
+              <a href="bus-driver.html">🚌 Bus Driver</a>
+              <a href="bhojpuri-bangers.html">🐘 Bhojpuri Bangers</a>
+              <a href="baraat-beats.html">💃 Baraat Beats</a>
+              <a href="bhakti-mode.html">🪔 Bhakti Mode</a>
+              <a href="demo.html">🎧 Demo</a>
+            </div>
+          </details>
+          <div class="nav-links">
+            <a class="nav-action" href="#about">About</a>
+            <a class="nav-action" href="#faq">FAQ</a>
+            <button class="support-link" id="supportTrigger" type="button">
+              <span class="support-label">Support us</span>
+              <span class="support-heart" aria-hidden="true">❤️</span>
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      <main id="home">
+        <section class="hero-tools" aria-hidden="true"></section>
+
+        <dialog
+          class="action-dialog support-dialog"
+          id="supportDialog"
+          aria-labelledby="supportTitle"
+        >
+          <button
+            class="dialog-close"
+            id="supportClose"
+            type="button"
+            aria-label="बंद करें"
+          >
+            ×
+          </button>
+          <div class="support-heart-badge" aria-hidden="true">❤️</div>
+          <h2 id="supportTitle">
+            No ads - Just memories. Support the Platform to Stay FOREVER
+          </h2>
+          <p>
+            With over 1 Lac daily visitors, We promise never to put ads and ruin your
+            experience. But web server costs are high to keep this website smooth,
+            Please send any amount you wish. Thank you in advance! ❤️️
+          </p>
+          <img
+            class="support-qr"
+            src="assets/support/kal-phir-se-support-qr.jpeg"
+            alt="UPI payment QR code"
+            loading="lazy"
+          />
+          <div class="support-payment-actions">
+            <a
+              class="support-download"
+              href="assets/support/kal-phir-se-support-qr.jpeg"
+              download="kal-phir-se-support-qr.jpeg"
+            >
+              ↓ &nbsp; Download QR Code
+            </a>
+          </div>
+          <button class="support-dismiss" id="supportDismiss" type="button">
+            Dismiss
+          </button>
+        </dialog>
+        <dialog class="action-dialog saved-tracks-dialog" id="savedTracksDialog" aria-labelledby="savedTracksTitle">
+          <button class="dialog-close" id="savedTracksClose" type="button" aria-label="Close saved songs">×</button>
+          <h2 id="savedTracksTitle">♥ Saved Songs</h2>
+          <div class="saved-tracks-list" id="savedTracksList"></div>
+          <p class="saved-tracks-empty" id="savedTracksEmpty" hidden>Abhi koi gaana save nahi hai.</p>
+        </dialog>
+
+        <section class="radio" id="radio" aria-label="Demo radio player">
+          <div class="player-action-dock" aria-label="Quick actions">
+            <div class="hero-utility-actions">
+              <button
+                class="hero-action rain-toggle"
+                id="rainToggle"
+                type="button"
+                aria-pressed="false"
+              >
+                <span class="rain-icon" id="rainIcon" aria-hidden="true">🌧️</span>
+                <span id="rainLabel">Baarish?</span>
+              </button>
+              <a
+                class="hero-action chat-quick-link"
+                href="https://chat.whatsapp.com/CZ8Hy4uQxlkGj7vpxxjA9o?s=cl&amp;p=a&amp;iam=2"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg
+                  class="action-icon chat-icon"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.7a8.5 8.5 0 1 1 16.3-3.8Z" />
+                  <path d="M8.5 8.4h.1m3.4 0h.1m3.4 0h.1" />
+                </svg>
+                <span>Live Chat</span>
+                <span class="chat-unread-badge" aria-live="polite" hidden></span>
+              </a>
+              <button
+                class="hero-action share-trigger"
+                id="shareTrigger"
+                type="button"
+              >
+                <svg
+                  class="action-icon whatsapp-icon"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.4-4.9a8.4 8.4 0 1 1 16.1-3.8Z" />
+                  <path d="M8.7 8.3c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.8 1.8c.1.2 0 .4-.1.6l-.6.7c-.2.2-.2.4 0 .6.5.9 1.3 1.6 2.2 2.1.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .4-.2 1.3-.8 1.8-.5.5-1.3.7-2 .6-1.1-.2-2.5-.8-3.9-2-1.6-1.4-2.6-3.1-2.9-4.1-.3-1 .1-1.8.5-2.2Z" />
+                </svg>
+                <span>Share</span>
+              </button>
+            </div>
+            <p class="share-status" id="shareStatus" aria-live="polite"></p>
+          </div>
+          <div class="track-area">
+            <img
+              id="cover"
+              class="cover"
+              src="assets/bhojpuri-bangers/Square Thumbnail and Card.webp"
+              alt="गाने का कवर"
+            />
+            <div class="track-copy">
+              <p class="now" id="now" aria-live="polite"></p>
+              <p class="track-credit">Bhojpuri Radio · Demo Playlist</p>
+              <div class="seek-row">
+                <span id="elapsed">0:00</span>
+                <input
+                  id="seek"
+                  type="range"
+                  min="0"
+                  max="1000"
+                  value="0"
+                  aria-label="गाने में आगे या पीछे जाएँ"
+                />
+                <span id="duration">0:00</span>
+              </div>
+            </div>
+          </div>
+          <div class="player-actions">
+            <button class="sm" id="prev" aria-label="पिछला गाना">&#9198;</button>
+            <button
+              class="play"
+              id="play"
+              aria-label="गाना चलाएँ"
+              aria-pressed="false"
+            >
+              ▶
+            </button>
+            <button class="sm" id="next" aria-label="अगला गाना">&#9197;</button>
+            <div class="volume-control">
+              <div class="volume-popover" id="volumePopover" hidden>
+                <input
+                  id="volumeRange"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="60"
+                  aria-label="आवाज़ का स्तर"
+                />
+              </div>
+              <button
+                class="sm volume-button"
+                id="volToggle"
+                type="button"
+                aria-label="आवाज़ का स्तर बदलें"
+                aria-expanded="false"
+                aria-controls="volumePopover"
+              >
+                🔊
+              </button>
+            </div>
+            <div class="misc-control">
+              <button class="sm misc-button" id="miscToggle" type="button" aria-label="Player options" aria-expanded="false" aria-controls="miscPopover">⋯</button>
+              <div class="misc-popover" id="miscPopover" hidden>
+                <label class="misc-label">Sleep timer</label>
+                <details class="sleep-picker" id="sleepPicker">
+                  <summary id="sleepTimerSummary">बंद</summary>
+                  <div class="sleep-menu" role="listbox" aria-label="Sleep timer duration">
+                    <button class="sleep-option" type="button" role="option" data-sleep-value="0" aria-selected="true">बंद</button>
+                    <button class="sleep-option" type="button" role="option" data-sleep-value="10" aria-selected="false">10 मिनट</button>
+                    <button class="sleep-option" type="button" role="option" data-sleep-value="20" aria-selected="false">20 मिनट</button>
+                    <button class="sleep-option" type="button" role="option" data-sleep-value="30" aria-selected="false">30 मिनट</button>
+                    <button class="sleep-option" type="button" role="option" data-sleep-value="45" aria-selected="false">45 मिनट</button>
+                    <button class="sleep-option" type="button" role="option" data-sleep-value="60" aria-selected="false">60 मिनट</button>
+                  </div>
+                </details>
+                <input id="sleepTimer" type="hidden" value="0" />
+                <p class="sleep-status" id="sleepStatus" aria-live="polite"></p>
+                <div class="misc-divider"></div>
+                <details class="equalizer-panel" id="equalizerPanel">
+                  <summary>🎚 Equalizer <span id="eqPresetLabel">Flat</span></summary>
+                  <div class="equalizer-controls">
+                    <label class="equalizer-preset">Preset
+                      <select id="eqPreset" aria-label="Equalizer preset">
+                        <option value="custom">Custom</option>
+                        <option value="flat" selected>Flat</option>
+                        <option value="bass">Bass Boost</option>
+                        <option value="vocal">Vocal</option>
+                        <option value="treble">Treble</option>
+                      </select>
+                    </label>
+                    <label class="equalizer-band">Bass <span id="eqBassValue">0 dB</span>
+                      <input id="eqBass" type="range" min="-12" max="12" step="1" value="0" aria-label="Bass level" />
+                    </label>
+                    <label class="equalizer-band">Mid <span id="eqMidValue">0 dB</span>
+                      <input id="eqMid" type="range" min="-12" max="12" step="1" value="0" aria-label="Mid level" />
+                    </label>
+                    <label class="equalizer-band">Treble <span id="eqTrebleValue">0 dB</span>
+                      <input id="eqTreble" type="range" min="-12" max="12" step="1" value="0" aria-label="Treble level" />
+                    </label>
+                    <p class="equalizer-status" id="eqStatus" aria-live="polite"></p>
+                  </div>
+                </details>
+                <div class="misc-divider"></div>
+                <span class="misc-label">Current Song</span>
+                <button class="misc-option" id="favoriteToggle" type="button" aria-pressed="false" disabled>&#9825; Save Favourite</button>
+                <button class="misc-option" id="showSavedTracks" type="button">♥ Saved Songs <span id="savedTracksCount">0</span></button>
+                <div class="misc-divider"></div>
+                <button class="misc-option" id="stopAfterSong" type="button" aria-pressed="false" disabled>Stop After This Song</button>
+              </div>
+            </div>
+          </div>
+          <div class="tv hide" id="tv" aria-hidden="true">
+            <audio id="demoAudio" preload="metadata" playsinline crossorigin="anonymous"></audio>
+          </div>
+          <p class="msg" id="msg" hidden></p>
+        </section>
+
+        <p class="quote" id="quote"></p>
+        <section class="about info-section" id="about">
+          <span class="eyebrow">BHOJPURI HITS · DEMO RADIO</span>
+          <h2 id="aboutTitle">
+            Demo Radio — <span>Bhojpuri Hits, Non-Stop</span>
+          </h2>
+          <p>
+            याद है वो पुराने गाने, छत पर ढलती शाम और रेडियो की आवाज़?
+            <strong>Demo Radio</strong> पर अपनी Supabase playlist के Bhojpuri tracks सुनें।
+            Play दबाइए और playlist में आगे-पीछे जाएँ।
+          </p>
+          <div class="feature-row">
+            <article>
+              <b>♫</b>
+              <h3>Bhojpuri Hits</h3>
+              <p>Playlist में मौजूद Bhojpuri tracks सुनें।</p>
+            </article>
+            <article>
+              <b>📻</b>
+              <h3>Simple Player</h3>
+              <p>Play, pause, next, previous और volume controls।</p>
+            </article>
+            <article>
+              <b>◷</b>
+              <h3>Always Open</h3>
+              <p>फ्री सुनिए—कोई account या app install करने की जरूरत नहीं।</p>
+            </article>
+          </div>
+          <h2>सुनना कैसे शुरू करें?</h2>
+          <div class="steps-list">
+            <article>
+              <b>01</b>
+              <p>Player का play button दबाएँ।</p>
+            </article>
+            <article>
+              <b>02</b>
+              <p>Next और previous buttons से playlist में गाना बदलें।</p>
+            </article>
+            <article>
+              <b>03</b>
+              <p>गाने cloud audio files से stream होते हैं।</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="about faq-page info-section" id="faq">
+          <span class="eyebrow">NEED TO KNOW</span>
+          <h2 id="faqTitle">Demo Radio <span>FAQ</span></h2>
+          <p>Player, playlist और सुनने के बारे में कुछ आम सवाल।</p>
+          <details>
+            <summary>Demo Radio क्या है?</summary>
+            <p>
+              Bhojpuri tracks की playlist के लिए एक radio player, जो सीधे आपके browser में चलता है।
+            </p>
+          </details>
+          <details>
+            <summary>क्या इसे इस्तेमाल करना मुफ्त है?</summary>
+            <p>
+              हाँ। सुनने के लिए account या app की जरूरत नहीं है। Playback browser में होता है।
+            </p>
+          </details>
+          <details>
+            <summary>कौन से गाने बजते हैं?</summary>
+            <p>
+              Player में Demo playlist के गाने shuffle पर चलते हैं।
+              गानों के अधिकार उनके labels, composers और performers के पास रहते हैं।
+            </p>
+          </details>
+          <details>
+            <summary>अगला या पिछला गाना कैसे चलाऊँ?</summary>
+            <p>Player के next और previous buttons से playlist में गाना बदल सकते हैं।</p>
+          </details>
+          <details>
+            <summary>गाना नहीं चल रहा—क्या करूँ?</summary>
+            <p>
+              Internet connection देखें और page refresh करें। अगर audio files न खुलें,
+              तो storage URL और bucket access जाँचें।
+            </p>
+          </details>
+          <details>
+            <summary>क्या यह mobile पर काम करता है?</summary>
+            <p>
+              हाँ, modern mobile browsers के लिए responsive है। गाना शुरू करने के लिए
+              play button tap करें।
+            </p>
+          </details>
+          <details>
+            <summary>Change Theme menu के options क्या करते हैं?</summary>
+            <p>
+              हर option related radio theme page खोलता है। इस Demo page पर लौटने
+              के लिए browser का Back button इस्तेमाल करें।
+            </p>
+          </details>
+          <a class="back-to-radio" href="#home">↑ Radio पर वापस जाएँ</a>
+        </section>
+
+        <footer class="site-footer">
+          <a class="site-footer-brand" href="#home">Demo Radio</a>
+          <p class="site-footer-subtitle">Bhojpuri Hits · Demo Playlist</p>
+          <div class="footer-socials">
+            <a
+              class="social-button whatsapp"
+              href="https://chat.whatsapp.com/CZ8Hy4uQxlkGj7vpxxjA9o?s=cl&amp;p=a&amp;iam=2"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.4-4.9a8.4 8.4 0 1 1 16.1-3.8Z" />
+                <path d="M8.7 8.3c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.8 1.8c.1.2 0 .4-.1.6l-.6.7c-.2.2-.2.4 0 .6.5.9 1.3 1.6 2.2 2.1.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .4-.2 1.3-.8 1.8-.5.5-1.3.7-2 .6-1.1-.2-2.5-.8-3.9-2-1.6-1.4-2.6-3.1-2.9-4.1-.3-1 .1-1.8.5-2.2Z" />
+              </svg>
+              <span>Join Group</span>
+            </a>
+            <a
+              class="social-button instagram"
+              href="https://www.instagram.com/uditanshusiingh?cnvx=b3M2bWVrdzQ1YXZi"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle class="insta-dot" cx="17.7" cy="6.5" r=".8" />
+              </svg>
+              <span>Instagram</span>
+            </a>
+          </div>
+          <p class="site-disclaimer">
+            Audio streams from Supabase Storage. All music rights belong to the respective
+            labels, composers and performers.
+          </p>
+          <p class="powered-by">Powered By <span>Uditanshu Kumar</span></p>
+          <p class="site-contact">
+            contact:
+            <a href="mailto:uditsingh9939@gmail.com">uditsingh9939@gmail.com</a>
+          </p>
+        </footer>
+      </main>
+    </div>
+    <canvas id="rainCanvas" aria-hidden="true"></canvas>
+    <div id="lightningFlashOverlay" aria-hidden="true"></div>
+    <button class="back-to-top" id="backToTop" type="button" aria-label="ऊपर जाएँ" title="ऊपर जाएँ" hidden>↑</button>
+
+    <script>
+      /* ====== यहाँ अपनी सेटिंग बदलो ====== */
+      const DEMO_TRACKS = [
+        { title: "Aaho Raja Pawan Singh", url: "https://nzhxfkcawxvfksfvvzfl.supabase.co/storage/v1/object/public/KalPhirSe/Demo/Aaho%20Raja%20Pawan%20Singh%20320%20Kbps.mp3" },
+        { title: "Aara Ke Othlali Lagawalu", url: "https://nzhxfkcawxvfksfvvzfl.supabase.co/storage/v1/object/public/KalPhirSe/Demo/Aara%20Ke%20Othlali%20Lagawalu(BhojpuriWap.In).mp3" },
+        { title: "Chal Chala Rani Rihalsal Kara Di", url: "https://nzhxfkcawxvfksfvvzfl.supabase.co/storage/v1/object/public/KalPhirSe/Demo/Chal%20Chala%20Rani%20Rihalsal%20Kara%20Di(BhojpuriWap.In).mp3" },
+        { title: "Chhalakata Hamro Jawaniya", url: "https://nzhxfkcawxvfksfvvzfl.supabase.co/storage/v1/object/public/KalPhirSe/Demo/Chhalakata%20Hamro%20Jawaniya(BhojpuriWap.In).mp3" },
+        { title: "Choliye Me Atkal Paran", url: "https://nzhxfkcawxvfksfvvzfl.supabase.co/storage/v1/object/public/KalPhirSe/Demo/Choliye%20Me%20Atkal%20Paran%20Dj%20Songs(BhojpuriWap.In).mp3" },
+        { title: "Dekhe Khatir Tarse Iyaar", url: "https://nzhxfkcawxvfksfvvzfl.supabase.co/storage/v1/object/public/KalPhirSe/Demo/Dekhe%20Khatir%20Tarse%20Iyaar(BhojpuriWap.In).mp3" },
+        { title: "Dhibari Me Rahuye Na Tel", url: "https://nzhxfkcawxvfksfvvzfl.supabase.co/storage/v1/object/public/KalPhirSe/Demo/Dhibari%20Me%20Rahuye%20Na%20Tel(BhojpuriWap.In).mp3" },
+        { title: "Dilwa Le Ja Rumaal Me", url: "https://nzhxfkcawxvfksfvvzfl.supabase.co/storage/v1/object/public/KalPhirSe/Demo/Dilwa%20Le%20Ja%20Rumaal%20Me_320(KoshalWorld.Com).mp3" },
+        { title: "Ka Kari Gor Kariya", url: "https://nzhxfkcawxvfksfvvzfl.supabase.co/storage/v1/object/public/KalPhirSe/Demo/Ka%20Kari%20Gor%20Kariya(BhojpuriWap.In).mp3" },
+        { title: "Kalkatiya Raja Pawan Singh", url: "https://nzhxfkcawxvfksfvvzfl.supabase.co/storage/v1/object/public/KalPhirSe/Demo/Kalkatiya%20Raja%20Pawan%20Singh%20320%20Kbps.mp3" },
+        { title: "Pala Satake", url: "https://nzhxfkcawxvfksfvvzfl.supabase.co/storage/v1/object/public/KalPhirSe/Demo/Pala%20Satake(BhojpuriWap.In).mp3" },
+        { title: "Palangiya Ae Piya", url: "https://nzhxfkcawxvfksfvvzfl.supabase.co/storage/v1/object/public/KalPhirSe/Demo/Palangiya%20Ae%20Piya(BhojpuriWap.In).mp3" },
+        { title: "Sadiya Pawan Singh", url: "https://nzhxfkcawxvfksfvvzfl.supabase.co/storage/v1/object/public/KalPhirSe/Demo/Sadiya%20Pawan%20Singh%20320%20Kbps.mp3" },
+        { title: "Saiyan Seva Kare", url: "https://nzhxfkcawxvfksfvvzfl.supabase.co/storage/v1/object/public/KalPhirSe/Demo/Saiyan%20Seva%20Kare_320(KoshalWorld.Com).mp3" },
+        { title: "Samiyana Tor Khajana Se Anjor Bhail Ba", url: "https://nzhxfkcawxvfksfvvzfl.supabase.co/storage/v1/object/public/KalPhirSe/Demo/Samiyana%20Tor%20Khajana%20Se%20Anjor%20Bhail%20Ba%20(Hit%20Matter)-320-BiharMasti.Co.IN.mp3" },
+      ];
+      /* =================================== */
+
+      const $ = (s) => document.querySelector(s);
+      const themePicker = $(".theme-picker");
+      document.addEventListener("click", (event) => {
+        if (themePicker.open && !themePicker.contains(event.target)) {
+          themePicker.open = false;
+        }
+      });
+      const backToTop = $("#backToTop");
+      window.addEventListener("scroll", () => {
+        backToTop.hidden = window.scrollY < 320;
+      }, { passive: true });
+      backToTop.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      const store = {
+        get(k, d) {
+          try {
+            const v = localStorage.getItem("ctr_" + k);
+            return v === null ? d : JSON.parse(v);
+          } catch (e) {
+            return d;
+          }
+        },
+        set(k, v) {
+          try {
+            localStorage.setItem("ctr_" + k, JSON.stringify(v));
+          } catch (e) {}
+        },
+      };
+      let player = null,
+        ready = false,
+        started = false,
+        unavailableSkips = 0,
+        vol = store.get("vol", 60);
+      const configured = DEMO_TRACKS.length > 0;
+
+      function say(t) {
+        const m = $("#msg");
+        m.textContent = t;
+        m.hidden = !t;
+      }
+      function setOn(on) {
+        $("#radio").classList.toggle("on", on);
+        $("#play").textContent = on ? "⏸" : "▶";
+        $("#play").setAttribute("aria-label", on ? "गाना रोकें" : "गाना चलाएँ");
+        $("#play").setAttribute("aria-pressed", on ? "true" : "false");
+      }
+
+      const audio = $("#demoAudio");
+      const trackState = { index: -1, shuffle: true, loop: true };
+      window.YT = { PlayerState: { ENDED: 0, PLAYING: 1, PAUSED: 2 } };
+
+      function currentDemoTrack() {
+        return DEMO_TRACKS[trackState.index] || null;
+      }
+      function loadDemoTrack(index, autoplay = true) {
+        if (!DEMO_TRACKS.length) return;
+        trackState.index = (index + DEMO_TRACKS.length) % DEMO_TRACKS.length;
+        const track = currentDemoTrack();
+        audio.src = track.url;
+        audio.load();
+        if (autoplay) started = true;
+        mediaUpdate();
+        if (autoplay) audio.play().catch(() => say("गाना नहीं चल पाया। Public audio URL और bucket access जाँचें।"));
+      }
+      function nextDemoIndex() {
+        if (trackState.index < 0) return 0;
+        if (!trackState.shuffle || DEMO_TRACKS.length < 2) return trackState.index + 1;
+        let next = trackState.index;
+        while (next === trackState.index) next = Math.floor(Math.random() * DEMO_TRACKS.length);
+        return next;
+      }
+
+      player = {
+        getPlayerState: () => audio.ended ? YT.PlayerState.ENDED : audio.paused ? YT.PlayerState.PAUSED : YT.PlayerState.PLAYING,
+        getVideoData: () => {
+          const track = currentDemoTrack();
+          return track ? { video_id: track.url, title: track.title, url: track.url, cover: track.cover } : null;
+        },
+        getPlaylist: () => DEMO_TRACKS.map((track) => track.url),
+        getDuration: () => Number.isFinite(audio.duration) ? audio.duration : 0,
+        getCurrentTime: () => audio.currentTime || 0,
+        setVolume: (value) => { audio.volume = Math.max(0, Math.min(100, Number(value) || 0)) / 100; },
+        mute: () => { audio.muted = true; },
+        unMute: () => { audio.muted = false; },
+        seekTo: (seconds) => { if (Number.isFinite(audio.duration)) audio.currentTime = seconds; },
+        setLoop: (value) => { trackState.loop = Boolean(value); },
+        setShuffle: (value) => { trackState.shuffle = Boolean(value); },
+        playVideoAt: (index) => loadDemoTrack(index),
+        playVideo: () => {
+          if (trackState.index < 0) loadDemoTrack(0);
+          else audio.play().catch(() => say("गाना नहीं चल पाया। Audio URL और bucket access जाँचें।"));
+        },
+        pauseVideo: () => audio.pause(),
+        nextVideo: () => loadDemoTrack(nextDemoIndex()),
+        previousVideo: () => {
+          if (audio.currentTime > 3) audio.currentTime = 0;
+          else loadDemoTrack(trackState.index - 1);
+        },
+        loadVideoById: (id) => {
+          const index = DEMO_TRACKS.findIndex((track) => track.url === id);
+          if (index >= 0) loadDemoTrack(index);
+        },
+      };
+      window.setTimeout(() => {
+        ready = configured;
+        player.setVolume(vol);
+        if (configured) loadDemoTrack(0, false);
+        else say("Playlist mein abhi koi gaana nahi hai.");
+      }, 0);
+
+      audio.addEventListener("playing", () => {
+        started = true;
+        unavailableSkips = 0;
+        say("");
+        setOn(true);
+        mediaUpdate();
+      });
+      audio.addEventListener("pause", () => { if (!audio.ended) setOn(false); });
+      audio.addEventListener("ended", () => {
+        if (stopAfterCurrent) finishStopAfterSong();
+        else if (trackState.loop) player.nextVideo();
+        else setOn(false);
+      });
+      audio.addEventListener("error", () => {
+        unavailableSkips++;
+        if (unavailableSkips < DEMO_TRACKS.length) {
+          say("यह audio file नहीं खुली। अगला track चला रहे हैं…");
+          window.setTimeout(() => player.nextVideo(), 350);
+        } else {
+          setOn(false);
+          say("Audio files नहीं खुलीं। Supabase bucket public access और URLs जाँचें।");
+        }
+      });
+      audio.addEventListener("loadedmetadata", mediaUpdate);
+
+      $("#play").onclick = () => {
+        if (!configured) {
+          say("Playlist mein abhi koi gaana nahi hai.");
+          return;
+        }
+        if (!ready) {
+          say("रेडियो गरम हो रहा है, एक सेकंड रुको।");
+          return;
+        }
+        say("");
+        const st = player.getPlayerState();
+        if (st === YT.PlayerState.PLAYING) {
+          player.pauseVideo();
+          return;
+        }
+        if (!started) {
+          started = true;
+          player.setLoop(true);
+          player.setShuffle(true);
+          player.playVideoAt(0);
+        } else {
+          player.playVideo();
+        }
+      };
+      $("#next").onclick = () => {
+        if (ready && started) {
+          player.nextVideo();
+        }
+      };
+      $("#prev").onclick = () => {
+        if (ready && started) {
+          player.previousVideo();
+        }
+      };
+      $("#seek").oninput = (e) => {
+        if (!ready || !started) return;
+        const duration = player.getDuration() || 0;
+        if (duration) player.seekTo((+e.target.value / 1000) * duration, true);
+      };
+
+      const quotes = [
+        "डीजे वाला बाबू, बेस अइसन बजावा कि छत हिल जाव!",
+        "कमर पे हाथ रख के नाच, दुनिया जल के राख हो जाई!",
+        "सईयां जी के मोटरसाइकिल, आ हमार दुपट्टा उड़ल जाव!",
+        "नैनवा से गोली चलावेली, सीधा दिल पे लागेला!",
+        "रात के बारह बजे, गांव भर में बस हमार ही गाना बाजी!",
+        "लहंगा उठा के नाचब, चाहे चप्पल टूट जाव!",
+        "पिया जी के पॉकेट खाली, बाकिर स्वैग पूरा भारी!",
+        "चश्मा लगा के निकलनी, पूरा बाजार जाम हो गईल!",
+        "ढोलक पे थाप आ डीजे पे हाथ, आज रात ना रुकी बारात!",
+        "रानी जी के नखरा, आ राजा जी के खर्चा—दूनो अनलिमिटेड!",
+        "गाल गुलाबी, चाल शराबी—देख के सबके होश उड़ गईल!",
+        "बत्ती गुल हो जाव, बाकिर जनरेटर पे डीजे चलते रही!"
+      ];
+      let qi = 0;
+      const q = $("#quote");
+      q.textContent = quotes[0];
+      setInterval(() => {
+        q.classList.add("f");
+        setTimeout(() => {
+          qi = (qi + 1) % quotes.length;
+          q.textContent = quotes[qi];
+          q.classList.remove("f");
+        }, 500);
+      }, 7000);
+
+      let muted = false;
+      function setMuted(on) {
+        muted = on;
+        if (ready && player) muted ? player.mute() : player.unMute();
+        $("#volToggle").textContent = muted ? "🔇" : "🔊";
+        $("#volToggle").setAttribute("aria-pressed", muted ? "true" : "false");
+        $("#volToggle").setAttribute("aria-label", muted ? "आवाज़ अनम्यूट करें" : "आवाज़ का स्तर बदलें");
+      }
+      function setVolume(value) {
+        vol = Math.max(0, Math.min(100, Number(value) || 0));
+        store.set("vol", vol);
+        $("#volumeRange").value = String(vol);
+        if (ready && player) {
+          player.setVolume(vol);
+          if (vol === 0) player.mute(); else player.unMute();
+        }
+        muted = vol === 0;
+        $("#volToggle").textContent = muted ? "🔇" : "🔊";
+        $("#volToggle").setAttribute("aria-pressed", muted ? "true" : "false");
+      }
+      const volumePopover = $("#volumePopover");
+      const volumeButton = $("#volToggle");
+      const volumeRange = $("#volumeRange");
+      volumeRange.value = String(vol);
+      volumeButton.onclick = () => {
+        volumePopover.hidden = !volumePopover.hidden;
+        volumeButton.setAttribute("aria-expanded", String(!volumePopover.hidden));
+      };
+      volumeRange.oninput = (e) => setVolume(e.target.value);
+      document.addEventListener("pointerdown", (e) => {
+        if (!e.target.closest(".volume-control")) {
+          volumePopover.hidden = true;
+          volumeButton.setAttribute("aria-expanded", "false");
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !volumePopover.hidden) {
+          volumePopover.hidden = true;
+          volumeButton.setAttribute("aria-expanded", "false");
+          volumeButton.focus();
+        }
+      });
+
+      const miscPopover = $("#miscPopover");
+      const miscButton = $("#miscToggle");
+      const sleepTimerSelect = $("#sleepTimer");
+      const sleepPicker = $("#sleepPicker");
+      const sleepTimerSummary = $("#sleepTimerSummary");
+      const sleepTimerOptions = Array.from(document.querySelectorAll("[data-sleep-value]"));
+      const sleepStatus = $("#sleepStatus");
+      let sleepTimerId = null;
+      let stopAfterCurrent = false;
+      const stopAfterButton = $("#stopAfterSong");
+      const favoriteToggle = $("#favoriteToggle");
+      const eqPreset = $("#eqPreset");
+      const eqPresetLabel = $("#eqPresetLabel");
+      const eqStatus = $("#eqStatus");
+      const eqControls = {
+        bass: { input: $("#eqBass"), value: $("#eqBassValue") },
+        mid: { input: $("#eqMid"), value: $("#eqMidValue") },
+        treble: { input: $("#eqTreble"), value: $("#eqTrebleValue") },
+      };
+      const eqPresets = {
+        flat: { bass: 0, mid: 0, treble: 0 },
+        bass: { bass: 7, mid: 1, treble: 0 },
+        vocal: { bass: 0, mid: 4, treble: 2 },
+        treble: { bass: 0, mid: 1, treble: 7 },
+      };
+      const savedEqValues = store.get("demoEqualizer", { bass: 0, mid: 0, treble: 0 });
+      let eqValues = savedEqValues && typeof savedEqValues === "object"
+        ? savedEqValues
+        : { bass: 0, mid: 0, treble: 0 };
+      let audioContext = null;
+      let eqFilters = null;
+
+      function syncEqualizerUI() {
+        Object.entries(eqControls).forEach(([band, control]) => {
+          const value = Math.max(-12, Math.min(12, Number(eqValues[band]) || 0));
+          eqValues[band] = value;
+          control.input.value = String(value);
+          control.value.textContent = `${value > 0 ? "+" : ""}${value} dB`;
+        });
+        eqPresetLabel.textContent = eqPreset.options[eqPreset.selectedIndex].textContent;
+      }
+
+      async function ensureEqualizerGraph() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) {
+          eqStatus.textContent = "Is browser mein equalizer supported nahi hai.";
+          return false;
+        }
+        try {
+          if (!audioContext) {
+            audioContext = new AudioContextClass();
+            const source = audioContext.createMediaElementSource(audio);
+            const bass = audioContext.createBiquadFilter();
+            bass.type = "lowshelf";
+            bass.frequency.value = 140;
+            const mid = audioContext.createBiquadFilter();
+            mid.type = "peaking";
+            mid.frequency.value = 1000;
+            mid.Q.value = 0.9;
+            const treble = audioContext.createBiquadFilter();
+            treble.type = "highshelf";
+            treble.frequency.value = 7000;
+            source.connect(bass);
+            bass.connect(mid);
+            mid.connect(treble);
+            treble.connect(audioContext.destination);
+            eqFilters = { bass, mid, treble };
+          }
+          if (audioContext.state === "suspended") await audioContext.resume();
+          return true;
+        } catch (error) {
+          eqStatus.textContent = "Equalizer start nahi hua. Browser audio support check karein.";
+          return false;
+        }
+      }
+
+      async function applyEqualizer() {
+        if (!(await ensureEqualizerGraph())) return;
+        Object.entries(eqFilters).forEach(([band, filter]) => {
+          filter.gain.setTargetAtTime(Number(eqValues[band]) || 0, audioContext.currentTime, 0.04);
+        });
+        store.set("demoEqualizer", eqValues);
+        eqStatus.textContent = "Equalizer active";
+      }
+
+      syncEqualizerUI();
+      eqPreset.onchange = () => {
+        if (eqPresets[eqPreset.value]) eqValues = { ...eqPresets[eqPreset.value] };
+        syncEqualizerUI();
+        applyEqualizer();
+      };
+      Object.entries(eqControls).forEach(([band, control]) => {
+        control.input.oninput = () => {
+          eqValues[band] = Number(control.input.value);
+          eqPreset.value = "custom";
+          syncEqualizerUI();
+          applyEqualizer();
+        };
+      });
+      const savedTracksDialog = $("#savedTracksDialog");
+      const savedTracksList = $("#savedTracksList");
+      const savedTracksEmpty = $("#savedTracksEmpty");
+      const savedTracksCount = $("#savedTracksCount");
+      function renderSavedTracks() {
+        const saved = getSavedTracks();
+        savedTracksCount.textContent = String(saved.length);
+        savedTracksList.replaceChildren();
+        savedTracksEmpty.hidden = saved.length > 0;
+        saved.forEach((track) => {
+          const row = document.createElement("div");
+          row.className = "saved-track-row";
+          const play = document.createElement("button");
+          play.className = "saved-track-play";
+          play.type = "button";
+          play.textContent = track.title;
+          play.title = "Play " + track.title;
+          play.onclick = () => {
+            if (!ready || !player || typeof player.loadVideoById !== "function") return;
+            started = true;
+            player.loadVideoById(track.id);
+            savedTracksDialog.close();
+          };
+          const remove = document.createElement("button");
+          remove.className = "saved-track-remove";
+          remove.type = "button";
+          remove.textContent = "×";
+          remove.setAttribute("aria-label", "Remove " + track.title + " from saved songs");
+          remove.onclick = () => {
+            store.set("savedTracks", getSavedTracks().filter((item) => item.id !== track.id));
+            renderSavedTracks();
+            refreshFavoriteButton();
+          };
+          row.append(play, remove);
+          savedTracksList.append(row);
+        });
+      }
+      $("#showSavedTracks").onclick = () => {
+        renderSavedTracks();
+        savedTracksDialog.showModal();
+      };
+      $("#savedTracksClose").onclick = () => savedTracksDialog.close();
+      stopAfterButton.onclick = () => {
+        stopAfterCurrent = !stopAfterCurrent;
+        stopAfterButton.setAttribute("aria-pressed", String(stopAfterCurrent));
+      };
+      favoriteToggle.onclick = toggleFavorite;
+      const updateSleepTimerDisplay = () => {
+        const selected = sleepTimerOptions.find((option) => option.dataset.sleepValue === sleepTimerSelect.value);
+        sleepTimerSummary.textContent = selected ? selected.textContent : "बंद";
+        sleepTimerOptions.forEach((option) => {
+          option.setAttribute("aria-selected", String(option.dataset.sleepValue === sleepTimerSelect.value));
+        });
+      };
+      sleepTimerOptions.forEach((option) => {
+        option.onclick = () => {
+          sleepTimerSelect.value = option.dataset.sleepValue;
+          updateSleepTimerDisplay();
+          sleepPicker.open = false;
+          sleepTimerSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        };
+      });
+      miscButton.onclick = () => {
+        miscPopover.hidden = !miscPopover.hidden;
+        miscButton.setAttribute("aria-expanded", String(!miscPopover.hidden));
+        volumePopover.hidden = true;
+        volumeButton.setAttribute("aria-expanded", "false");
+      };
+      sleepTimerSelect.onchange = () => {
+        window.clearTimeout(sleepTimerId);
+        sleepTimerId = null;
+        const minutes = Number(sleepTimerSelect.value);
+        if (!minutes) {
+          sleepStatus.textContent = "Sleep timer बंद है";
+          return;
+        }
+        sleepStatus.textContent = `${minutes} मिनट बाद playback रुक जाएगा`;
+        sleepTimerId = window.setTimeout(() => {
+          if (player && typeof player.pauseVideo === "function") player.pauseVideo();
+          sleepTimerSelect.value = "0";
+          updateSleepTimerDisplay();
+          sleepStatus.textContent = "Timer पूरा हुआ — playback रोक दिया।";
+          sleepTimerId = null;
+        }, minutes * 60 * 1000);
+      };
+      document.addEventListener("pointerdown", (e) => {
+        if (!e.target.closest(".misc-control")) {
+          miscPopover.hidden = true;
+          miscButton.setAttribute("aria-expanded", "false");
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !miscPopover.hidden) {
+          miscPopover.hidden = true;
+          miscButton.setAttribute("aria-expanded", "false");
+          miscButton.focus();
+        }
+      });
+
+      const rainCanvas = $("#rainCanvas");
+      const rainCtx = rainCanvas.getContext("2d");
+      const flashOverlay = $("#lightningFlashOverlay");
+      let rainContext = null, rainGain = null;
+      let rainActive = false, rainFrame = null, lightningTimer = null;
+      let drops = [], splashes = [], rainWidth = 0, rainHeight = 0;
+
+      function resizeRainCanvas() {
+        rainWidth = window.innerWidth;
+        rainHeight = window.innerHeight;
+        rainCanvas.width = rainWidth;
+        rainCanvas.height = rainHeight;
+      }
+      window.addEventListener("resize", resizeRainCanvas, { passive: true });
+      resizeRainCanvas();
+
+      class RainDrop {
+        constructor(randomY = true) { this.reset(randomY); }
+        reset(randomY) {
+          this.x = Math.random() * (rainWidth + 200) - 100;
+          this.y = randomY ? Math.random() * rainHeight : -20 - Math.random() * 50;
+          this.depth = Math.random() * 0.8 + 0.2;
+          this.speed = (18 + Math.random() * 10) * this.depth;
+          this.length = (15 + Math.random() * 15) * this.depth;
+          this.wind = -2.5 * this.depth;
+          this.alpha = 0.2 + this.depth * 0.45;
+          this.width = 0.8 + this.depth * 1.1;
+        }
+        update() {
+          this.x += this.wind;
+          this.y += this.speed;
+          if (this.y > rainHeight - 30) {
+            if (Math.random() < 0.35 && splashes.length < 120) splashes.push(new RainSplash(this.x, rainHeight - 10, this.depth));
+            this.reset(false);
+          }
+        }
+        draw() {
+          rainCtx.beginPath();
+          rainCtx.moveTo(this.x, this.y);
+          rainCtx.lineTo(this.x + this.wind * 1.5, this.y + this.length);
+          rainCtx.strokeStyle = `rgba(180, 215, 255, ${this.alpha})`;
+          rainCtx.lineWidth = this.width;
+          rainCtx.stroke();
+        }
+      }
+
+      class RainSplash {
+        constructor(x, y, depth) {
+          this.x = x; this.y = y; this.depth = depth;
+          this.vx = (Math.random() - 0.5) * 4 * depth;
+          this.vy = -(1.5 + Math.random() * 3) * depth;
+          this.life = 1;
+          this.decay = 0.08 + Math.random() * 0.06;
+          this.radius = (1.2 + Math.random() * 1.5) * depth;
+        }
+        update() { this.x += this.vx; this.y += this.vy; this.vy += 0.25; this.life -= this.decay; }
+        draw() {
+          if (this.life <= 0) return;
+          rainCtx.beginPath(); rainCtx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+          rainCtx.fillStyle = `rgba(195, 225, 255, ${this.life * 0.5})`;
+          rainCtx.fill();
+        }
+      }
+
+      function drawLightning() {
+        const startX = Math.random() * rainWidth * 0.8 + rainWidth * 0.1;
+        const endX = startX + (Math.random() - 0.5) * 200;
+        rainCtx.save();
+        rainCtx.strokeStyle = "rgba(240,248,255,.95)";
+        rainCtx.lineWidth = 3.5;
+        rainCtx.shadowColor = "rgba(147,197,253,1)";
+        rainCtx.shadowBlur = 18;
+        rainCtx.beginPath();
+        rainCtx.moveTo(startX, 0);
+        const steps = 14 + Math.floor(Math.random() * 8);
+        for (let i = 0; i < steps; i++) {
+          const t = (i + 1) / steps;
+          const x = startX + (endX - startX) * t + (Math.random() - 0.5) * 70;
+          const y = rainHeight * 0.7 * t;
+          rainCtx.lineTo(x, y);
+          if (Math.random() < 0.4 && i < steps - 2) {
+            rainCtx.moveTo(x, y); rainCtx.lineTo(x + (Math.random() - 0.5) * 90, y + 30 + Math.random() * 40); rainCtx.moveTo(x, y);
+          }
+        }
+        rainCtx.stroke(); rainCtx.restore();
+        flashOverlay.style.opacity = String(0.35 + Math.random() * 0.25);
+        setTimeout(() => { flashOverlay.style.opacity = "0"; }, 110);
+        if (rainContext) {
+          try {
+            const now = rainContext.currentTime;
+            const osc = rainContext.createOscillator();
+            const rumbleGain = rainContext.createGain();
+            const rumbleFilter = rainContext.createBiquadFilter();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(80, now);
+            osc.frequency.exponentialRampToValueAtTime(25, now + 2.5);
+            rumbleFilter.type = "lowpass";
+            rumbleFilter.frequency.setValueAtTime(160, now);
+            rumbleFilter.frequency.linearRampToValueAtTime(60, now + 2.5);
+            rumbleGain.gain.setValueAtTime(0.01, now);
+            rumbleGain.gain.linearRampToValueAtTime(0.16, now + 0.12);
+            rumbleGain.gain.exponentialRampToValueAtTime(0.001, now + 3);
+            osc.connect(rumbleFilter);
+            rumbleFilter.connect(rumbleGain);
+            rumbleGain.connect(rainContext.destination);
+            osc.start(now);
+            osc.stop(now + 3.1);
+
+            const crackBuffer = rainContext.createBuffer(1, Math.floor(rainContext.sampleRate * 2.2), rainContext.sampleRate);
+            const crackData = crackBuffer.getChannelData(0);
+            for (let i = 0; i < crackData.length; i++) crackData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (rainContext.sampleRate * 0.6));
+            const crackSource = rainContext.createBufferSource();
+            crackSource.buffer = crackBuffer;
+            const crackFilter = rainContext.createBiquadFilter();
+            crackFilter.type = "bandpass";
+            crackFilter.frequency.setValueAtTime(320, now);
+            crackFilter.Q.value = 1.8;
+            const crackGain = rainContext.createGain();
+            crackGain.gain.setValueAtTime(0.12, now);
+            crackGain.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+            crackSource.connect(crackFilter);
+            crackFilter.connect(crackGain);
+            crackGain.connect(rainContext.destination);
+            crackSource.start(now + 0.05);
+          } catch (e) {}
+        }
+        lightningTimer = setTimeout(triggerLightning, 5000 + Math.random() * 9000);
+      }
+      function triggerLightning() { if (rainActive) drawLightning(); }
+
+      function animateRain() {
+        if (!rainActive) return;
+        rainCtx.clearRect(0, 0, rainWidth, rainHeight);
+        for (const drop of drops) { drop.update(); drop.draw(); }
+        for (let i = splashes.length - 1; i >= 0; i--) {
+          splashes[i].update(); splashes[i].draw();
+          if (splashes[i].life <= 0) splashes.splice(i, 1);
+        }
+        rainFrame = requestAnimationFrame(animateRain);
+      }
+
+      function startRainVisuals() {
+        rainActive = true;
+        drops = Array.from({ length: Math.min(300, Math.floor(rainWidth * 0.25)) }, () => new RainDrop());
+        splashes = [];
+        rainCanvas.classList.add("active");
+        animateRain();
+        clearTimeout(lightningTimer);
+        lightningTimer = setTimeout(triggerLightning, 800);
+      }
+
+      function stopRainVisuals() {
+        rainActive = false;
+        rainCanvas.classList.remove("active");
+        flashOverlay.style.opacity = "0";
+        clearTimeout(lightningTimer);
+        if (rainFrame) cancelAnimationFrame(rainFrame);
+        rainCtx.clearRect(0, 0, rainWidth, rainHeight);
+      }
+
+      $("#rainToggle").onclick = async () => {
+        const on = $("#rainToggle").getAttribute("aria-pressed") !== "true";
+        if (!rainGain) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            try {
+              rainContext = new AudioContextClass();
+              const length = rainContext.sampleRate * 3;
+              const buffer = rainContext.createBuffer(1, length, rainContext.sampleRate);
+              const channel = buffer.getChannelData(0);
+              for (let i = 0; i < length; i++) channel[i] = Math.random() * 2 - 1;
+              const source = rainContext.createBufferSource();
+              source.buffer = buffer;
+              source.loop = true;
+              const high = rainContext.createBiquadFilter();
+              high.type = "highpass";
+              high.frequency.value = 450;
+              const low = rainContext.createBiquadFilter();
+              low.type = "lowpass";
+              low.frequency.value = 4200;
+              rainGain = rainContext.createGain();
+              rainGain.gain.value = 0;
+              source.connect(high);
+              high.connect(low);
+              low.connect(rainGain);
+              rainGain.connect(rainContext.destination);
+              source.start();
+            } catch (e) { rainContext = null; rainGain = null; }
+          }
+        }
+        if (rainContext?.state === "suspended") await rainContext.resume();
+        if (rainGain && rainContext) rainGain.gain.setTargetAtTime(on ? 0.09 : 0, rainContext.currentTime, 0.25);
+        $("#rainToggle").setAttribute("aria-pressed", on ? "true" : "false");
+        $("#rainToggle").classList.toggle("active", on);
+        $("#rainIcon").textContent = on ? "⚡" : "🌧️";
+        $("#rainLabel").textContent = on ? "Sirf Gaane" : "Baarish?";
+        if (on) startRainVisuals(); else stopRainVisuals();
+      };
+
+      const supportDialog = $("#supportDialog");
+      const openSupportDialog = () => {
+        if (!supportDialog.open) supportDialog.showModal();
+      };
+      $("#supportTrigger").onclick = openSupportDialog;
+      $("#supportClose").onclick = () => supportDialog.close();
+      $("#supportDismiss").onclick = () => supportDialog.close();
+      supportDialog.addEventListener("click", (e) => {
+        if (e.target === supportDialog) supportDialog.close();
+      });
+      openSupportDialog();
+      window.setInterval(openSupportDialog, 20 * 60 * 1000);
+
+      $("#shareTrigger").onclick = async () => {
+        const shareData = { title: document.title, text: "Demo Radio — Bhojpuri Hits.", url: location.href };
+        try {
+          if (navigator.share) await navigator.share(shareData);
+          else if (navigator.clipboard) await navigator.clipboard.writeText(location.href);
+          else throw new Error("Share unavailable");
+          $("#shareStatus").textContent = navigator.share ? "Share menu khul gaya." : "Link copy ho gaya.";
+        } catch (error) {
+          if (error.name !== "AbortError") $("#shareStatus").textContent = "Link share nahi ho paaya.";
+        }
+        setTimeout(() => { $("#shareStatus").textContent = ""; }, 2500);
+      };
+
+      /* ===== लॉक स्क्रीन कंट्रोल (Media Session) ===== */
+      function getCurrentTrack() {
+        if (!player || !ready || !player.getVideoData) return null;
+        let data;
+        try { data = player.getVideoData(); } catch (error) { return null; }
+        if (!data || !data.video_id) return null;
+        return {
+          id: data.video_id,
+          title: data.title || "Untitled song",
+          url: data.url,
+        };
+      }
+
+      function getSavedTracks() {
+        const saved = store.get("savedTracks", []);
+        return Array.isArray(saved) ? saved.filter((item) => item && item.id) : [];
+      }
+
+      function refreshFavoriteButton(track = getCurrentTrack()) {
+        const saved = getSavedTracks();
+        const isSaved = Boolean(track && saved.some((item) => item.id === track.id));
+        favoriteToggle.disabled = !track;
+        favoriteToggle.textContent = isSaved ? "\u2665 Saved Favourite" : "\u2661 Save Favourite";
+        favoriteToggle.classList.toggle("is-saved", isSaved);
+        stopAfterButton.disabled = !track;
+        favoriteToggle.setAttribute("aria-pressed", String(isSaved));
+      }
+
+      function toggleFavorite() {
+        const track = getCurrentTrack();
+        if (!track) {
+          return;
+        }
+        const saved = getSavedTracks();
+        const exists = saved.some((item) => item.id === track.id);
+        store.set(
+          "savedTracks",
+          exists
+            ? saved.filter((item) => item.id !== track.id)
+            : [...saved, track].slice(-50),
+        );
+        refreshFavoriteButton(track);
+        renderSavedTracks();
+        if (!exists) {
+          favoriteToggle.classList.remove("heart-pop");
+          void favoriteToggle.offsetWidth;
+          favoriteToggle.classList.add("heart-pop");
+          window.setTimeout(() => favoriteToggle.classList.remove("heart-pop"), 520);
+        }
+      }
+
+      function finishStopAfterSong() {
+        if (!stopAfterCurrent) return;
+        stopAfterCurrent = false;
+        stopAfterButton.setAttribute("aria-pressed", "false");
+        if (player && typeof player.pauseVideo === "function") player.pauseVideo();
+        setOn(false);
+      }
+
+      window.setInterval(() => {
+        if (!stopAfterCurrent || !ready || !player || player.getPlayerState() !== YT.PlayerState.PLAYING) return;
+        const duration = player.getDuration() || 0;
+        const current = player.getCurrentTime() || 0;
+        if (duration > 0 && duration - current <= 0.2) finishStopAfterSong();
+      }, 250);
+
+      function mediaUpdate() {
+        if (!player || !player.getVideoData) return;
+        const d = player.getVideoData();
+        if (!d) return;
+        refreshFavoriteButton(d.video_id ? { id: d.video_id } : null);
+        if (d.title) $("#now").textContent = d.title;
+        if (!d.video_id) return;
+        const art = d.cover || "assets/bhojpuri-bangers/Square Thumbnail and Card.webp";
+        const c = $("#cover");
+        c.src = art;
+        c.hidden = false;
+        if ("mediaSession" in navigator) {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: d.title || "Demo Radio",
+            artist: "Bhojpuri Hits",
+            artwork: [{ src: new URL(art, location.href).href, sizes: "480x360", type: art.endsWith(".png") ? "image/png" : "image/jpeg" }],
+          });
+        }
+      }
+      setInterval(() => {
+        if (!ready) return;
+        const current = Math.floor(started ? player.getCurrentTime() || 0 : 0);
+        const duration = Math.floor(started ? player.getDuration() || 0 : 0);
+        const stamp = (n) => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
+        $("#elapsed").textContent = stamp(current);
+        $("#duration").textContent = stamp(duration);
+        $("#seek").value = duration ? Math.round((current / duration) * 1000) : 0;
+      }, 1000);
+      if ("mediaSession" in navigator) {
+        const acts = {
+          play: () => player && player.playVideo(),
+          pause: () => player && player.pauseVideo(),
+          nexttrack: () => $("#next").click(),
+          previoustrack: () => $("#prev").click(),
+        };
+        for (const k in acts) {
+          try {
+            navigator.mediaSession.setActionHandler(k, acts[k]);
+          } catch (e) {}
+        }
+      }
+
+      /* ===== कीबोर्ड ===== */
+      document.addEventListener("keydown", (e) => {
+        const tag = e.target.tagName;
+        if (tag === "INPUT" || tag === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.code === "Space") {
+          if (tag === "BUTTON") return;
+          e.preventDefault();
+          $("#play").click();
+        } else if (e.code === "ArrowRight") $("#next").click();
+        else if (e.code === "ArrowLeft") $("#prev").click();
+        else if (e.code === "ArrowUp" || e.code === "ArrowDown") {
+          e.preventDefault();
+          setVolume(vol + (e.code === "ArrowUp" ? 5 : -5));
+        } else if (e.key === "m" || e.key === "M") {
+          setMuted(!muted);
+        }
+      });
+
+      /* ===== इंस्टॉल (PWA) ===== */
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+    </script>
+  </body>
+</html>

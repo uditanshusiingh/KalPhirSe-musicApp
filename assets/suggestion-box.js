@@ -11,6 +11,11 @@
       <div class="suggestion-messages" id="suggestionMessages" role="log" aria-live="polite">
         <article class="suggestion-bubble"><strong>Kal Phir Se</strong><p>Share your ideas for changes, features, or anything that would make the website better.</p></article>
       </div>
+      <label class="live-chat-name-label" for="suggestionCategory">Message type</label>
+      <select class="live-chat-name suggestion-category" id="suggestionCategory">
+        <option value="suggestion">Website suggestion</option>
+        <option value="song_request">Song request</option>
+      </select>
       <label class="live-chat-name-label" for="suggestionName">Your name</label>
       <input class="live-chat-name" id="suggestionName" maxlength="24" autocomplete="nickname" placeholder="Name">
       <form class="live-chat-compose" id="suggestionForm">
@@ -29,6 +34,7 @@
   const sendButton = document.querySelector("#suggestionSend");
   const feedback = document.querySelector("#suggestionFeedback");
   const messages = document.querySelector("#suggestionMessages");
+  const categoryInput = document.querySelector("#suggestionCategory");
   const nameKey = "website_suggestion_name";
   let client;
   let user;
@@ -107,6 +113,7 @@
         user_id: user.id,
         display_name: displayName,
         message,
+        category: categoryInput.value,
         theme: document.body.dataset.theme || document.body.className || "website",
       });
       if (error) throw error;
@@ -123,6 +130,7 @@
       messages.append(bubble);
       messages.scrollTop = messages.scrollHeight;
       messageInput.value = "";
+      categoryInput.value = "suggestion";
       resizeMessageInput();
       feedback.textContent = "Suggestion sent. Thank you!";
     } catch (error) {

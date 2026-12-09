@@ -46,6 +46,10 @@ Never put a `service_role` key in browser code. Anonymous visitors can read and 
 
 The **Suggestion** button opens a private chat-style form. Suggestions use the same link, abuse, and spam filters as Live Chat and are stored in `public.website_suggestions`; visitors can submit but cannot read the inbox. Review submissions in Supabase **Table Editor → website_suggestions**. Each anonymous session can submit at most one suggestion every 30 seconds.
 
+The Suggestion form also accepts song requests. To use the admin inbox and manage the three Storage playlists, run [`supabase/admin-tools.sql`](supabase/admin-tools.sql) after `website-suggestions.sql`. Re-run this SQL after admin schema updates; it adds archiving, playlist ordering, and the private activity log. Enable Email sign-in in Supabase Auth, add the site's `/admin.html` URL to the Auth redirect allowlist, then open `/admin.html` and request a sign-in link for `uditsingh9939@gmail.com`. The dashboard supports inbox search/date/type/status filters, bulk archive/restore/delete, track preview/reorder/upload/delete, and an activity log. Uploads show progress and avoid overwriting duplicate names. Admin sessions lock after 15 minutes idle; sign-out controls can end this device's session or all sessions. It does not expose admin access to visitors.
+
+The player options menu includes a searchable playlist and a Recently Played list. Storage themes show their discovered file names; YouTube playlists show numbered entries because this site does not include a YouTube Data API key for public song titles. Playback handoff stores the active track and time across reloads/theme changes when the destination can play the same track; browsers may require tapping Play to resume audio.
+
 ## Playlists
 
 The Kal Phir Se YouTube playlist ID is set near the top of its page script:

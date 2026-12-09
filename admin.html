@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Radio Admin</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="assets/live-chat-config.js"></script>
+    <style>
+      body.admin-page{--admin-gold:#f2bd4b;--admin-muted:#a99a89;min-height:100vh;padding:clamp(18px,4vw,48px);color:#f5eadb;background:radial-gradient(ellipse at 50% -15%,#51301e 0,#211611 44rem,#100d0b 100%)}
+      body.admin-page::before{display:none!important}
+      body.admin-page h1{font:700 clamp(30px,5vw,48px)/1.08 Oswald,Hind,sans-serif;letter-spacing:.035em;margin:11px 0 7px;text-shadow:none}
+      body.admin-page h2{font:600 22px/1.25 Oswald,Hind,sans-serif;margin:0 0 8px;color:#f7ead9}
+      body.admin-page p{margin:0}
+      .admin-shell{width:min(1040px,100%);margin:0 auto}
+      .admin-header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin:0 auto 32px}
+      .admin-brand{display:inline-flex;align-items:center;gap:9px;color:#f4d286;text-decoration:none;font:600 11px 'DM Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
+      .admin-brand-mark{display:grid;width:30px;height:30px;place-items:center;border:1px solid #82602e;border-radius:10px;background:#342115;color:var(--admin-gold);font-size:16px}
+      .admin-subtitle{color:#d0c0ad;font-size:15px}
+      .admin-private-badge{padding:7px 11px;border:1px solid #58452e;border-radius:999px;background:#241912;color:#d5c3ac;font:10px 'DM Mono',monospace;letter-spacing:.08em;white-space:nowrap}
+      .admin-private-badge::before{content:"";display:inline-block;width:7px;height:7px;margin:0 7px 1px 0;border-radius:50%;background:#75d09a;box-shadow:0 0 9px #75d09a}
+      .admin-card{margin:18px 0;padding:clamp(19px,3vw,28px);border:1px solid rgba(209,163,88,.27);border-radius:18px;background:linear-gradient(145deg,rgba(39,29,23,.97),rgba(25,19,16,.98));box-shadow:0 18px 50px #0005,inset 0 1px rgba(255,255,255,.035)}
+      .admin-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:17px}
+      .admin-card-head p{color:var(--admin-muted);font-size:13px}
+      .admin-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+      .admin-row input{min-height:44px;padding:9px 12px;border:1px solid #574530;border-radius:10px;background:#17120f;color:#f2e8d6;font:14px Hind,system-ui,sans-serif}
+      .admin-select{min-height:48px;padding:9px 44px 9px 17px;border:1px solid #a87828;border-radius:999px;background-color:rgba(45,18,13,.9);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f1b52b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:16px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.09),0 4px 13px #0004;color:#fff4e9;color-scheme:dark;font:600 14px Hind,system-ui,sans-serif;cursor:pointer;appearance:none;-webkit-appearance:none;transition:border-color .2s,background-color .2s,box-shadow .2s}
+      .admin-select:hover{border-color:#efa900;background-color:#572a20}
+      .admin-select:focus{outline:none;border-color:#efa900;box-shadow:inset 0 0 0 2px rgba(255,255,255,.13),0 0 0 3px rgba(239,169,0,.2)}
+      .admin-select option{background:#160805;color:#fff4e9}
+      .admin-toolbar .admin-select{min-width:190px}
+      .admin-row input:focus{outline:2px solid rgba(242,189,75,.5);outline-offset:1px}
+      .admin-dropdown{position:relative;z-index:8;min-width:190px}
+      .admin-dropdown-trigger{display:flex;width:100%;min-height:48px;align-items:center;justify-content:space-between;gap:14px;padding:9px 16px;border:2px solid #efa900;border-radius:999px;background:rgba(45,18,13,.92);box-shadow:inset 0 0 0 2px rgba(255,255,255,.1),0 4px 13px #0005;color:#fff4e9;font:600 14px Hind,system-ui,sans-serif;text-align:left;cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s}
+      .admin-dropdown-trigger::after{content:"⌄";color:#f1b52b;font-size:18px;line-height:1}
+      .admin-dropdown[aria-expanded="true"] .admin-dropdown-trigger{background:#572a20;box-shadow:inset 0 0 0 2px rgba(255,255,255,.13),0 5px 16px #0006}
+      .admin-dropdown[aria-expanded="true"] .admin-dropdown-trigger::after{content:"⌃"}
+      .admin-dropdown-menu{position:absolute;top:calc(100% + 8px);left:0;z-index:20;width:100%;max-height:min(280px,50dvh);overflow:auto;padding:6px;border:1px solid rgba(239,169,0,.55);border-radius:15px;background:#160805;box-shadow:0 12px 28px #000b;scrollbar-width:none}
+      .admin-dropdown-menu::-webkit-scrollbar{display:none}
+      .admin-dropdown-menu[hidden]{display:none}
+      .admin-dropdown-option{display:flex;width:100%;min-height:38px;align-items:center;padding:7px 11px;border:0;border-radius:9px;background:transparent;color:#fff;text-align:left;font:500 14px Hind,system-ui,sans-serif;cursor:pointer}
+      .admin-dropdown-option:hover,.admin-dropdown-option[aria-selected="true"]{background:#53301f;color:#ffd66b}
+      .admin-native-select{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+      .admin-row input[type=email]{flex:1;min-width:210px}
+      .admin-button{min-height:42px;padding:8px 15px;border:1px solid #b78630;border-radius:10px;background:linear-gradient(135deg,#5b3a1b,#382414);color:#fff0d3;font:600 13px Hind,system-ui,sans-serif;cursor:pointer;transition:transform .16s ease,filter .16s ease}
+      .admin-button:hover{transform:translateY(-1px);filter:brightness(1.14)}
+      .admin-button:disabled{opacity:.55;cursor:wait;transform:none}
+      .admin-button.danger{border-color:#71413a;background:#301b19;color:#f4c0b5}
+      .admin-status{min-height:1.6em;margin-top:9px!important;color:#e8c46f;font-size:13px}
+      .admin-login{max-width:620px;margin:clamp(32px,9vh,92px) auto 0}
+      .admin-login .admin-card{padding:clamp(23px,4vw,36px)}
+      .admin-login-copy{margin-bottom:22px!important;color:var(--admin-muted);font-size:14px}
+      .admin-field-label{display:block;margin-bottom:7px;color:#d8c8b4;font-size:12px;font-weight:600}
+      .admin-login .admin-row{align-items:stretch}
+      .admin-login input[type=email]{min-height:48px}
+      .admin-login .admin-button{min-height:48px;padding-inline:19px;background:linear-gradient(135deg,#f2bd4b,#da8c24);color:#21170c;border-color:#ffda83}
+      .admin-login-note{margin-top:17px!important;padding-top:14px;border-top:1px solid #413328;color:#9e8f7d;font-size:11px}
+      .admin-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0}
+      .admin-toolbar label{color:#d4c4b0;font-size:13px}
+      .admin-userbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;padding:12px 15px;border:1px solid #433426;border-radius:12px;background:rgba(20,15,12,.7);color:#d7c8b8;font-size:13px}
+      .admin-list{display:grid;gap:9px;margin-top:12px}
+      .admin-item{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;padding:13px 14px;border:1px solid #44372c;border-radius:12px;background:rgba(18,14,12,.66)}
+      .admin-item main{min-width:0;overflow-wrap:anywhere}
+      .admin-item p{margin:6px 0!important;color:#d4c5b0;white-space:pre-wrap}
+      .admin-item small{color:#9f907d}
+      .admin-empty{padding:24px;border:1px dashed #55432f;border-radius:12px;color:#ab9b88;text-align:center;font-size:13px}
+      .admin-upload{padding:16px;border:1px solid #403328;border-radius:13px;background:rgba(16,13,11,.5)}
+      .admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+      .admin-track-heading{grid-column:1/-1;margin:14px 0 0;padding:9px 2px 5px;border-bottom:1px solid #48372a;color:#edc76b;font:600 16px Oswald,Hind,sans-serif;text-transform:capitalize}
+      .admin-stat{padding:16px;border:1px solid rgba(209,163,88,.25);border-radius:14px;background:linear-gradient(145deg,#2b1e16,#1b1410)}
+      .admin-stat span{display:block;color:#b9a894;font-size:12px}
+      .admin-stat strong{display:block;margin-top:5px;color:#f4c75d;font:600 27px Oswald,Hind,sans-serif}
+      .admin-inbox-tools{display:grid;grid-template-columns:minmax(210px,1.5fr) auto auto auto auto;gap:9px;align-items:center;margin:15px 0}
+      .admin-inbox-tools .admin-field-label{display:inline;margin:0;color:#cdbb9f}
+      .admin-search,.admin-date{min-height:44px;padding:8px 11px;border:1px solid #574530;border-radius:10px;background:#17120f;color:#f2e8d6;font:13px Hind,system-ui,sans-serif;color-scheme:dark}
+      .admin-bulk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0;padding:10px;border:1px solid #403328;border-radius:12px;background:rgba(16,13,11,.48)}
+      .admin-bulk-count{margin-right:auto;color:#c8b7a2;font-size:12px}
+      .admin-check{width:18px;height:18px;accent-color:#efa900}
+      .admin-item-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+      .admin-item-actions .admin-button{min-height:34px;padding:5px 9px;font-size:11px}
+      .track-info{display:flex;flex-wrap:wrap;gap:8px;margin-top:5px;color:#a89783;font-size:11px}
+      .track-move{display:flex;gap:5px}
+      .admin-preview{width:36px;height:36px;border:1px solid #76552c;border-radius:50%;background:#342214;color:#f4c75d;cursor:pointer}
+      .upload-progress{width:100%;height:8px;overflow:hidden;border:1px solid #55412c;border-radius:99px;background:#100d0b}
+      .upload-progress[hidden]{display:none}
+      .upload-progress i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#d98c25,#ffd46b);transition:width .15s}
+      .admin-activity{display:grid;gap:7px}
+      .admin-activity-item{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #403328;border-radius:10px;background:#191411;color:#d9c9b5;font-size:12px}
+      .admin-activity-item time{flex:none;color:#948472;font-size:10px}
+      .admin-stat{display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+      .admin-stat:hover,.admin-stat:focus-visible{transform:translateY(-2px);border-color:#bd8c38;box-shadow:0 12px 28px #0005,0 0 0 2px #f2bd4b22;outline:none}
+      .admin-stat::after{content:"Open →";display:block;margin-top:8px;color:#c9a85e;font:11px 'DM Mono',monospace;opacity:.8}
+      .admin-item{transition:border-color .18s,background .18s,transform .18s}
+      .admin-item:hover{border-color:#72552f;background:rgba(35,25,18,.86)}
+      .admin-skeleton{height:78px;border:1px solid #403328;border-radius:12px;background:linear-gradient(100deg,#1b1511 20%,#2b2018 38%,#1b1511 56%);background-size:220% 100%;animation:admin-shimmer 1.25s ease-in-out infinite}
+      @keyframes admin-shimmer{to{background-position-x:-220%}}
+      .admin-badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px}
+      .admin-badge{display:inline-flex;align-items:center;padding:3px 8px;border:1px solid #634b2d;border-radius:999px;background:#2a1e15;color:#f2cc76;font-size:10px;font-weight:600;letter-spacing:.02em}
+      .admin-badge.request{border-color:#624977;background:#251a2c;color:#d9b8ff}
+      .admin-badge.theme{border-color:#345b4b;background:#17251e;color:#a8e5be;text-transform:capitalize}
+      .admin-empty{display:grid;justify-items:center;gap:8px;padding:30px 18px;background:linear-gradient(145deg,#211810,#17120e)}
+      .admin-empty-icon{display:grid;width:42px;height:42px;place-items:center;border:1px solid #76572c;border-radius:14px;background:#342516;color:#f2bd4b;font-size:20px}
+      .admin-empty strong{color:#ead9bd;font-size:14px}
+      .admin-empty span{color:#a99a89;font-size:12px}
+      .admin-empty .admin-button{margin-top:5px}
+      .admin-track-section{grid-column:1/-1;margin-top:10px;border:1px solid #49392a;border-radius:14px;background:rgba(16,13,11,.35);overflow:hidden}
+      .admin-track-section>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;color:#edc76b;font:600 16px Oswald,Hind,sans-serif;text-transform:capitalize;cursor:pointer;list-style:none}
+      .admin-track-section>summary::-webkit-details-marker{display:none}
+      .admin-track-section>summary::after{content:"⌄";font:18px Hind,sans-serif;transition:transform .18s}
+      .admin-track-section[open]>summary::after{transform:rotate(180deg)}
+      .admin-track-count{margin-left:auto;padding:3px 9px;border:1px solid #56432c;border-radius:999px;color:#c5b49e;font:11px 'DM Mono',monospace}
+      .admin-track-list{display:grid;gap:8px;padding:0 10px 10px}
+      .admin-track-row{align-items:center}
+      .admin-track-art{width:44px;height:44px;flex:none;object-fit:cover;border:1px solid #76572c;border-radius:10px;background:#211810}
+      .admin-track-index{display:inline-grid;place-items:center;min-width:30px;height:28px;margin-right:8px;border:1px solid #58452e;border-radius:8px;color:#d7b76e;font:11px 'DM Mono',monospace;vertical-align:middle}
+      .admin-upload{gap:12px}
+      .admin-dropzone{display:grid;flex:1 1 100%;min-height:126px;place-items:center;gap:5px;padding:18px;border:1px dashed #88652f;border-radius:14px;background:radial-gradient(ellipse at top,#4a301b55,transparent 72%),#17120f;text-align:center;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+      .admin-dropzone:hover,.admin-dropzone.dragging{transform:translateY(-1px);border-color:#ffc744;background-color:#24190f}
+      .admin-drop-icon{font-size:25px;color:#f2bd4b}
+      .admin-dropzone strong{color:#f3e5d0;font-size:14px}
+      .admin-dropzone span{color:#aa9a85;font-size:12px}
+      .admin-dropzone .selected-file{color:#f2c766;font-weight:600;overflow-wrap:anywhere}
+      #trackFile{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap}
+      .admin-activity{position:relative;padding-left:20px}
+      .admin-activity::before{position:absolute;top:8px;bottom:8px;left:7px;width:1px;background:linear-gradient(#d49b36,#59432b 75%,transparent);content:""}
+      .admin-activity-item{position:relative;align-items:center}
+      .admin-activity-item::before{position:absolute;top:14px;left:-18px;width:9px;height:9px;border:2px solid #21170f;border-radius:50%;background:#f2bd4b;box-shadow:0 0 0 1px #a4772c;content:""}
+      .admin-activity-label{display:flex;align-items:center;gap:8px;min-width:0}
+      .admin-activity-icon{display:grid;width:25px;height:25px;flex:none;place-items:center;border:1px solid #57432a;border-radius:8px;background:#261c14;color:#f2bd4b}
+      .admin-header{transition:padding .2s,background .2s}
+      .admin-dropdown-menu{transform-origin:top;animation:admin-menu-in .16s ease-out}
+      @keyframes admin-menu-in{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+      .admin-session-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+      .session-expiry{margin-right:auto;color:#ccb894;font-size:11px}
+      #adminContent[hidden],#loginPanel[hidden]{display:none!important}
+      @media(max-width:760px){.admin-inbox-tools{grid-template-columns:1fr 1fr}.admin-search{grid-column:1/-1}.admin-stats{gap:8px}.admin-stat{padding:12px}}
+      @media(max-width:620px){body.admin-page{padding:12px 13px}.admin-header{position:sticky;top:0;z-index:30;align-items:center;margin:0 -13px 16px;padding:10px 13px;background:rgba(22,16,12,.93);backdrop-filter:blur(14px);border-bottom:1px solid #5b4327}.admin-header h1{font-size:27px;margin:4px 0}.admin-brand{font-size:9px}.admin-brand-mark{width:26px;height:26px}.admin-private-badge{font-size:8px;padding:5px 7px}.admin-subtitle{font-size:12px}.admin-login{margin-top:30px}.admin-login .admin-row{display:grid}.admin-login input[type=email]{width:100%}.admin-item{gap:10px;flex-wrap:wrap}.admin-item .admin-button{flex:none}.admin-userbar{align-items:flex-start}.admin-inbox-tools{grid-template-columns:1fr 1fr}.admin-date{width:100%}.admin-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-stat{padding:10px}.admin-stat span{font-size:10px}.admin-stat strong{font-size:21px}.admin-stat::after{font-size:9px}.admin-item-actions{width:100%;justify-content:flex-end}.admin-activity-item{flex-direction:row;gap:8px}.admin-card-head{gap:8px}.admin-card-head>.admin-private-badge{align-self:flex-start}.admin-upload .admin-dropdown{min-width:min(185px,100%)}.admin-dropzone{min-height:108px}.admin-track-row{flex-wrap:nowrap}.admin-track-row main{flex:1}.admin-track-row .admin-item-actions{width:auto;flex-wrap:nowrap}.admin-track-art{width:38px;height:38px}.session-expiry{width:100%}}
+      @media(max-width:390px){.admin-private-badge{font-size:7px;letter-spacing:.04em}.admin-userbar{flex-direction:column}.admin-session-tools{width:100%}.admin-session-tools .admin-button{flex:1}.admin-stat span{line-height:1.15}.admin-stat strong{font-size:19px}.admin-track-row .admin-item-actions{gap:3px}.admin-track-row .admin-button{padding:5px 7px}}
+      @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+    </style>
+  </head>
+  <body class="admin-page">
+    <main class="admin-shell">
+      <header class="admin-header">
+        <div>
+          <a class="admin-brand" href="index.html"><span class="admin-brand-mark">♫</span> Kal Phir Se · Admin</a>
+          <h1>Radio Admin</h1>
+          <p class="admin-subtitle">Suggestions, song requests, and playlist tools in one place.</p>
+        </div>
+        <span class="admin-private-badge">PRIVATE CONSOLE</span>
+      </header>
+      <section class="admin-login" id="loginPanel">
+        <div class="admin-card">
+          <h2>Welcome back</h2>
+          <p class="admin-login-copy">Sign in with the site owner email. We’ll send you a secure one-time link.</p>
+          <form id="loginForm">
+            <label class="admin-field-label" for="adminEmail">Owner email</label>
+            <div class="admin-row">
+              <input id="adminEmail" type="email" autocomplete="email" placeholder="name@example.com" required />
+              <button class="admin-button" id="sendAdminLink" type="submit">Send sign-in link <span aria-hidden="true">→</span></button>
+            </div>
+          </form>
+          <p class="admin-status" id="loginStatus" aria-live="polite"></p>
+          <p class="admin-login-note">🔒 Only the configured owner account can access requests and track controls.</p>
+        </div>
+      </section>
+      <div id="adminContent" hidden>
+        <div class="admin-userbar"><span id="signedInAs"></span><div class="admin-session-tools"><span class="session-expiry" id="sessionExpiry">Auto-lock: 15 min idle</span><button class="admin-button" id="signOut" type="button">Sign out this device</button><button class="admin-button danger" id="signOutAll" type="button">Sign out everywhere</button></div></div>
+        <section class="admin-stats" aria-label="Dashboard overview">
+          <button class="admin-stat" type="button" id="statSuggestionsCard" aria-label="Show open suggestions"><span>Open suggestions</span><strong id="statSuggestions">—</strong></button>
+          <button class="admin-stat" type="button" id="statRequestsCard" aria-label="Show open song requests"><span>Song requests</span><strong id="statRequests">—</strong></button>
+          <button class="admin-stat" type="button" id="statTracksCard" aria-label="View theme playlists"><span>Storage tracks</span><strong id="statTracks">—</strong></button>
+        </section>
+        <section class="admin-card" id="inboxCard">
+          <div class="admin-card-head"><div><h2>Inbox</h2><p>Private listener suggestions and song requests.</p></div><span class="admin-private-badge">OWNER ONLY</span></div>
+          <div class="admin-toolbar">
+            <label for="categoryFilter">Type</label>
+            <select class="admin-select" id="categoryFilter"><option value="all">All messages</option><option value="suggestion">Suggestions</option><option value="song_request">Song requests</option></select>
+            <label for="archiveFilter">Status</label>
+            <select class="admin-select" id="archiveFilter"><option value="open">Open</option><option value="archived">Archived</option><option value="all">All</option></select>
+            <button class="admin-button" id="refreshMessages" type="button">Refresh</button>
+          </div>
+          <div class="admin-inbox-tools">
+            <input class="admin-search" id="messageSearch" type="search" placeholder="Search name, message, or theme…" />
+            <label class="admin-field-label" for="dateFrom">From</label><input class="admin-date" id="dateFrom" type="date" aria-label="From date" />
+            <label class="admin-field-label" for="dateTo">To</label><input class="admin-date" id="dateTo" type="date" aria-label="To date" />
+          </div>
+          <div class="admin-bulk">
+            <input class="admin-check" id="selectAllMessages" type="checkbox" aria-label="Select all visible messages" />
+            <span class="admin-bulk-count" id="selectedCount">0 selected</span>
+            <button class="admin-button" id="bulkArchive" type="button">Archive selected</button>
+            <button class="admin-button" id="bulkRestore" type="button" hidden>Restore selected</button>
+            <button class="admin-button danger" id="bulkDelete" type="button">Delete selected</button>
+          </div>
+          <p class="admin-status" id="messageStatus" aria-live="polite"></p>
+          <div class="admin-list" id="adminMessages"></div>
+        </section>
+        <section class="admin-card" id="playlistsCard">
+          <div class="admin-card-head"><div><h2>Theme playlists</h2><p>Upload or remove audio from the connected Storage folders.</p></div></div>
+          <form class="admin-row admin-upload" id="uploadForm">
+            <label for="trackFolder">Folder</label>
+            <select class="admin-select" id="trackFolder"><option value="bus-driver">Bus Driver</option><option value="baraat-beats">Baraat Beats</option><option value="bhojpuri-bangers">Bhojpuri Bangers</option></select>
+            <label class="admin-dropzone" id="uploadDropzone" for="trackFile"><span class="admin-drop-icon" aria-hidden="true">⇧</span><strong>Drop audio here or browse files</strong><span>MP3, M4A, AAC, OGG, OPUS, WAV, or FLAC</span><span class="selected-file" id="selectedFileInfo">No file selected</span></label>
+            <input id="trackFile" type="file" accept="audio/*" required aria-label="Choose audio file" />
+            <button class="admin-button" type="submit">Upload track</button>
+            <div class="upload-progress" id="uploadProgress" hidden><i id="uploadProgressBar"></i></div>
+          </form>
+          <p class="admin-status" id="trackStatus" aria-live="polite"></p>
+          <div class="admin-list" id="adminTracks"></div>
+        </section>
+        <section class="admin-card">
+          <div class="admin-card-head"><div><h2>Recent admin activity</h2><p>Track uploads, playlist edits, and inbox actions.</p></div><button class="admin-button" id="refreshActivity" type="button">Refresh</button></div>
+          <p class="admin-status" id="activityStatus" aria-live="polite"></p>
+          <div class="admin-activity" id="adminActivity"></div>
+        </section>
+      </div>
+    </main>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => (() => {
+        const OWNER = "uditsingh9939@gmail.com";
+        const $ = (id) => document.getElementById(id);
+        const config = window.LIVE_CHAT_CONFIG || {};
+        const cameFromAuthLink = new URLSearchParams(location.search).has("code")
+          || new URLSearchParams(location.hash.replace(/^#/, "")).has("access_token");
+        let authLinkVerified = false;
+        let adminAuthorizedForPage = false;
+        const client = config.supabaseUrl && config.publishableKey && window.supabase?.createClient
+          ? window.supabase.createClient(config.supabaseUrl, config.publishableKey, { auth: { storageKey: "kal-phir-se-admin-auth", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
+          : null;
+        const loginPanel = $("loginPanel");
+        const content = $("adminContent");
+        const messageBox = $("adminMessages");
+        const trackBox = $("adminTracks");
+        const setStatus = (id, value) => { $(id).textContent = value || ""; };
+        const escapeText = (value) => String(value ?? "");
+        function showLoadingRows(box, count = 3) {
+          box.replaceChildren();
+          for (let index = 0; index < count; index++) { const row = document.createElement("div"); row.className = "admin-skeleton"; row.setAttribute("aria-hidden", "true"); box.append(row); }
+        }
+        const signInButton = $("sendAdminLink");
+        const rateLimitKey = "radio_admin_email_cooldown_until";
+        let cooldownTimer = null;
+
+        function startSignInCooldown(until, label) {
+          try { sessionStorage.setItem(rateLimitKey, String(until)); } catch { /* In-memory cooldown still applies. */ }
+          signInButton.disabled = true;
+          window.clearInterval(cooldownTimer);
+          const update = () => {
+            const remaining = Math.max(0, until - Date.now());
+            if (!remaining) {
+              signInButton.disabled = false;
+              signInButton.innerHTML = 'Send sign-in link <span aria-hidden="true">→</span>';
+              window.clearInterval(cooldownTimer);
+              try { sessionStorage.removeItem(rateLimitKey); } catch { /* Ignore unavailable storage. */ }
+              return;
+            }
+            const seconds = Math.ceil(remaining / 1000);
+            signInButton.textContent = `${label} · ${Math.ceil(seconds / 60)} min`;
+          };
+          update();
+          cooldownTimer = window.setInterval(update, 1000);
+        }
+        const selectedMessages = new Set();
+        const orderByFolder = {};
+        let currentMessages = [];
+        let allTracks = [];
+        let trackLoadPromise = null;
+        let trackLoadAgain = false;
+        let previewAudio = null;
+        let idleDeadline = 0;
+        let idleLocked = false;
+        const IDLE_LIMIT = 15 * 60 * 1000;
+
+        function formatBytes(value) {
+          const bytes = Number(value) || 0;
+          if (!bytes) return "Size unavailable";
+          const units = ["B", "KB", "MB", "GB"];
+          const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+          return `${(bytes / 1024 ** index).toFixed(index ? 1 : 0)} ${units[index]}`;
+        }
+        function trackType(filename) { return (filename.split(".").pop() || "Audio").toUpperCase(); }
+        async function logActivity(action, detail) {
+          if (!client) return;
+          const { error } = await client.from("radio_admin_activity").insert({ actor_email: OWNER, action, detail: String(detail || "").slice(0, 300) });
+          if (error) console.warn("Activity logging unavailable; run the updated admin-tools.sql migration.", error.message);
+        }
+        function lockAdmin(message = "Session locked after inactivity. Sign in again to continue.") {
+          if (!adminAuthorizedForPage) return;
+          idleLocked = true;
+          adminAuthorizedForPage = false;
+          authLinkVerified = false;
+          client.auth.signOut();
+          content.hidden = true;
+          loginPanel.hidden = false;
+          setStatus("loginStatus", message);
+        }
+
+        function setupAdminDropdown(selectId) {
+          const select = $(selectId);
+          if (!select) return;
+          const wrapper = document.createElement("div");
+          wrapper.className = "admin-dropdown";
+          wrapper.setAttribute("aria-expanded", "false");
+          const trigger = document.createElement("button");
+          trigger.className = "admin-dropdown-trigger";
+          trigger.type = "button";
+          trigger.setAttribute("aria-haspopup", "listbox");
+          trigger.setAttribute("aria-expanded", "false");
+          const menu = document.createElement("div");
+          menu.className = "admin-dropdown-menu";
+          menu.id = `${selectId}Menu`;
+          menu.setAttribute("role", "listbox");
+          trigger.setAttribute("aria-controls", menu.id);
+          const renderSelection = () => {
+            trigger.firstChild?.remove();
+            trigger.insertBefore(document.createTextNode(select.selectedOptions[0]?.textContent || "Select"), trigger.firstChild);
+            menu.querySelectorAll("[role=option]").forEach((option) => option.setAttribute("aria-selected", String(option.dataset.value === select.value)));
+          };
+          [...select.options].forEach((item) => {
+            const option = document.createElement("button");
+            option.className = "admin-dropdown-option";
+            option.type = "button";
+            option.setAttribute("role", "option");
+            option.dataset.value = item.value;
+            option.textContent = item.textContent;
+            option.addEventListener("click", () => {
+              select.value = item.value;
+              select.dispatchEvent(new Event("change", { bubbles: true }));
+              renderSelection();
+              wrapper.setAttribute("aria-expanded", "false");
+              trigger.setAttribute("aria-expanded", "false");
+              menu.hidden = true;
+              trigger.focus();
+            });
+            menu.append(option);
+          });
+          select.classList.add("admin-native-select");
+          select.insertAdjacentElement("afterend", wrapper);
+          wrapper.append(trigger, menu);
+          menu.hidden = true;
+          renderSelection();
+          trigger.addEventListener("click", () => {
+            const open = wrapper.getAttribute("aria-expanded") !== "true";
+            document.querySelectorAll(".admin-dropdown[aria-expanded=true]").forEach((other) => {
+              other.setAttribute("aria-expanded", "false");
+              other.querySelector(".admin-dropdown-trigger")?.setAttribute("aria-expanded", "false");
+              other.querySelector(".admin-dropdown-menu").hidden = true;
+            });
+            wrapper.setAttribute("aria-expanded", String(open));
+            trigger.setAttribute("aria-expanded", String(open));
+            menu.hidden = !open;
+          });
+          select.addEventListener("change", renderSelection);
+        }
+
+        async function showSession() {
+          if (!client) { setStatus("loginStatus", "Supabase configuration did not load."); return; }
+          if (adminAuthorizedForPage && !content.hidden) return;
+          const { data } = await client.auth.getSession();
+          if (adminAuthorizedForPage && !content.hidden) return;
+          const user = data.session?.user;
+          if (!user) {
+            content.hidden = true;
+            loginPanel.hidden = false;
+            setStatus("loginStatus", "For security, sign-in is required when opening this page.");
+            return;
+          }
+          if ((user.email || "").toLowerCase() !== OWNER) {
+            await client.auth.signOut();
+            setStatus("loginStatus", "This account is not allowed to open the admin panel.");
+            return;
+          }
+          if (!adminAuthorizedForPage && !authLinkVerified) {
+            content.hidden = true;
+            loginPanel.hidden = false;
+            setStatus("loginStatus", "For security, request a fresh sign-in link to unlock this page.");
+            return;
+          }
+          adminAuthorizedForPage = true;
+          idleLocked = false;
+          idleDeadline = Date.now() + IDLE_LIMIT;
+          authLinkVerified = false;
+          loginPanel.hidden = true;
+          content.hidden = false;
+          $("signedInAs").textContent = `Signed in as ${user.email}`;
+          await Promise.all([loadMessages(), loadTracks(), loadOverview(), loadActivity()]);
+        }
+        async function loadOverview() {
+          const [suggestions, requests] = await Promise.all([
+            client.from("website_suggestions").select("id", { count: "exact", head: true }).eq("category", "suggestion").is("archived_at", null),
+            client.from("website_suggestions").select("id", { count: "exact", head: true }).eq("category", "song_request").is("archived_at", null),
+          ]);
+          $("statSuggestions").textContent = suggestions.error ? "—" : suggestions.count ?? 0;
+          $("statRequests").textContent = requests.error ? "—" : requests.count ?? 0;
+        }
+        function renderMessages() {
+          const queryText = $("messageSearch").value.trim().toLocaleLowerCase();
+          const visible = currentMessages.filter((item) => `${item.display_name} ${item.message} ${item.theme}`.toLocaleLowerCase().includes(queryText));
+          messageBox.replaceChildren();
+          visible.forEach((item) => {
+            const row = document.createElement("article"); row.className = "admin-item";
+            const checkbox = document.createElement("input"); checkbox.className = "admin-check"; checkbox.type = "checkbox"; checkbox.checked = selectedMessages.has(item.id); checkbox.setAttribute("aria-label", `Select message from ${item.display_name}`);
+            checkbox.addEventListener("change", () => { checkbox.checked ? selectedMessages.add(item.id) : selectedMessages.delete(item.id); updateBulkControls(); });
+            const main = document.createElement("main");
+            const badges = document.createElement("div"); badges.className = "admin-badges";
+            const typeBadge = document.createElement("span"); typeBadge.className = `admin-badge${item.category === "song_request" ? " request" : ""}`; typeBadge.textContent = item.category === "song_request" ? "♫ Song request" : "✦ Suggestion";
+            const themeBadge = document.createElement("span"); themeBadge.className = "admin-badge theme"; themeBadge.textContent = escapeText(item.theme || "General").replaceAll("-", " ");
+            badges.append(typeBadge, themeBadge);
+            const heading = document.createElement("strong"); heading.textContent = escapeText(item.display_name);
+            const body = document.createElement("p"); body.textContent = item.message;
+            const meta = document.createElement("small"); meta.textContent = `${item.theme} · ${new Date(item.created_at).toLocaleString()}${item.archived_at ? " · Archived" : ""}`;
+            main.append(badges, heading, body, meta);
+            const actions = document.createElement("div"); actions.className = "admin-item-actions";
+            const archive = document.createElement("button"); archive.className = "admin-button"; archive.type = "button"; archive.textContent = item.archived_at ? "↶ Restore" : "↓ Archive"; archive.title = item.archived_at ? "Restore message" : "Archive message";
+            archive.addEventListener("click", async () => {
+              const { error } = await client.from("website_suggestions").update({ archived_at: item.archived_at ? null : new Date().toISOString() }).eq("id", item.id);
+              if (error) { setStatus("messageStatus", error.message); return; }
+              await logActivity(item.archived_at ? "restore message" : "archive message", `${item.category}: ${item.display_name}`);
+              await Promise.all([loadMessages(), loadOverview(), loadActivity()]);
+            });
+            const remove = document.createElement("button"); remove.className = "admin-button danger"; remove.type = "button"; remove.textContent = "× Delete"; remove.title = "Delete message permanently";
+            remove.addEventListener("click", async () => {
+              if (!window.confirm("Permanently delete this message?")) return;
+              const { error } = await client.from("website_suggestions").delete().eq("id", item.id);
+              if (error) { setStatus("messageStatus", error.message); return; }
+              selectedMessages.delete(item.id);
+              await logActivity("delete message", `${item.category}: ${item.display_name}`);
+              await Promise.all([loadMessages(), loadOverview(), loadActivity()]);
+            });
+            actions.append(archive, remove);
+            row.append(checkbox, main, actions); messageBox.append(row);
+          });
+          setStatus("messageStatus", `${visible.length} shown · ${currentMessages.length} loaded`);
+          if (!visible.length) {
+            const empty = document.createElement("div"); empty.className = "admin-empty";
+            const icon = document.createElement("span"); icon.className = "admin-empty-icon"; icon.textContent = queryText ? "⌕" : "✉";
+            const title = document.createElement("strong"); title.textContent = queryText ? "No matches found" : "Inbox is clear";
+            const hint = document.createElement("span"); hint.textContent = queryText || $("dateFrom").value || $("dateTo").value ? "Try changing the search or filters." : "New suggestions and song requests will appear here.";
+            empty.append(icon, title, hint);
+            if (queryText || $("dateFrom").value || $("dateTo").value) {
+              const clear = document.createElement("button"); clear.className = "admin-button"; clear.type = "button"; clear.textContent = "Clear filters";
+              clear.addEventListener("click", () => { $("messageSearch").value = ""; $("dateFrom").value = ""; $("dateTo").value = ""; loadMessages(); });
+              empty.append(clear);
+            } else {
+              const refresh = document.createElement("button"); refresh.className = "admin-button"; refresh.type = "button"; refresh.textContent = "Refresh inbox"; refresh.addEventListener("click", loadMessages); empty.append(refresh);
+            }
+            messageBox.append(empty);
+          }
+          $("selectAllMessages").checked = visible.length > 0 && visible.every((item) => selectedMessages.has(item.id));
+          updateBulkControls();
+        }
+        function updateBulkControls() {
+          const count = selectedMessages.size;
+          $("selectedCount").textContent = `${count} selected`;
+          $("bulkArchive").disabled = !count;
+          $("bulkDelete").disabled = !count;
+          $("bulkRestore").disabled = !count;
+          const archivedView = $("archiveFilter").value === "archived";
+          $("bulkArchive").hidden = archivedView;
+          $("bulkRestore").hidden = !archivedView;
+        }
+        async function loadMessages() {
+          setStatus("messageStatus", "Loading…");
+          showLoadingRows(messageBox, 3);
+          selectedMessages.clear();
+          let query = client.from("website_suggestions").select("id,display_name,message,category,theme,created_at,archived_at").order("created_at", { ascending: false }).limit(500);
+          const category = $("categoryFilter").value;
+          if (category !== "all") query = query.eq("category", category);
+          const archive = $("archiveFilter").value;
+          if (archive === "open") query = query.is("archived_at", null);
+          if (archive === "archived") query = query.not("archived_at", "is", null);
+          const from = $("dateFrom").value;
+          const to = $("dateTo").value;
+          if (from) query = query.gte("created_at", `${from}T00:00:00.000Z`);
+          if (to) { const [year, month, day] = to.split("-").map(Number); query = query.lt("created_at", new Date(Date.UTC(year, month - 1, day + 1)).toISOString()); }
+          const { data, error } = await query;
+          if (error) { setStatus("messageStatus", error.message); return; }
+          currentMessages = data || [];
+          renderMessages();
+        }
+        function renderFolderTracks(folder, files) {
+          const section = document.createElement("details"); section.className = "admin-track-section"; section.open = true;
+          const sectionTitle = document.createElement("summary"); sectionTitle.className = "admin-track-heading";
+          const folderLabel = document.createElement("span"); folderLabel.textContent = folder.replaceAll("-", " ");
+          const count = document.createElement("span"); count.className = "admin-track-count"; count.textContent = `${files.length} tracks`;
+          sectionTitle.append(folderLabel, count);
+          const trackList = document.createElement("div"); trackList.className = "admin-track-list";
+          section.append(sectionTitle, trackList); trackBox.append(section);
+          const artwork = { "bus-driver": "assets/bus-drivers/Gemini_Generated_Image_xc5j20xc5j20xc5j.png", "baraat-beats": "assets/Shadi Masala/Square Thumbnail & Card.webp", "bhojpuri-bangers": "assets/bhojpuri-bangers/Square Thumbnail and Card.webp" }[folder];
+          files.forEach((file, index) => {
+            const row = document.createElement("article"); row.className = "admin-item admin-track-row";
+            const art = document.createElement("img"); art.className = "admin-track-art"; art.src = artwork; art.alt = ""; art.loading = "lazy"; art.addEventListener("error", () => art.remove(), { once: true });
+            const main = document.createElement("main");
+            const title = document.createElement("strong");
+            const position = document.createElement("span"); position.className = "admin-track-index"; position.textContent = String(index + 1).padStart(2, "0");
+            title.append(position, document.createTextNode(file.name));
+            const meta = document.createElement("div"); meta.className = "track-info";
+            const size = Number(file.metadata?.size || file.metadata?.contentLength || 0);
+            meta.textContent = `${trackType(file.name)} · ${formatBytes(size)}`;
+            main.append(title, meta);
+            const actions = document.createElement("div"); actions.className = "admin-item-actions";
+            const preview = document.createElement("button"); preview.className = "admin-preview"; preview.type = "button"; preview.textContent = "▶"; preview.title = "Preview track"; preview.setAttribute("aria-label", `Preview ${file.name}`);
+            const { data: publicData } = client.storage.from("KalPhirSe").getPublicUrl(file.path);
+            preview.addEventListener("click", async () => {
+              if (!previewAudio) { previewAudio = new Audio(); previewAudio.addEventListener("ended", () => { document.querySelectorAll(".admin-preview").forEach((button) => { button.textContent = "▶"; }); }); }
+              if (!previewAudio.paused && previewAudio.src === publicData.publicUrl) { previewAudio.pause(); preview.textContent = "▶"; return; }
+              previewAudio.pause(); previewAudio.src = publicData.publicUrl;
+              document.querySelectorAll(".admin-preview").forEach((button) => { button.textContent = "▶"; });
+              try { await previewAudio.play(); preview.textContent = "Ⅱ"; }
+              catch { setStatus("trackStatus", `Preview could not play: ${file.name}`); }
+            });
+            const movement = document.createElement("div"); movement.className = "track-move";
+            [[-1,"↑","Move earlier"],[1,"↓","Move later"]].forEach(([delta,label,titleText]) => {
+              const move = document.createElement("button"); move.className = "admin-button"; move.type = "button"; move.textContent = label; move.title = titleText; move.disabled = delta < 0 ? index === 0 : index === files.length - 1;
+              move.addEventListener("click", () => saveTrackOrder(folder, files, index, delta)); movement.append(move);
+            });
+            const remove = document.createElement("button"); remove.className = "admin-button danger"; remove.type = "button"; remove.textContent = "Delete";
+            remove.addEventListener("click", async () => {
+              if (!window.confirm(`Delete ${file.name} from ${folder}?`)) return;
+              const result = await client.storage.from("KalPhirSe").remove([file.path]);
+              if (result.error) { setStatus("trackStatus", result.error.message); return; }
+              await logActivity("delete track", `${folder}/${file.path.split("/").slice(1).join("/")}`);
+              await Promise.all([loadTracks(true), loadActivity(), loadOverview()]);
+              setStatus("trackStatus", "Track deleted. Theme visitors will get the updated playlist on reload.");
+            });
+            actions.append(preview, movement, remove);
+            row.append(art, main, actions); trackList.append(row);
+          });
+          if (!files.length) { const empty = document.createElement("div"); empty.className = "admin-empty"; const icon = document.createElement("span"); icon.className = "admin-empty-icon"; icon.textContent = "♫"; const title = document.createElement("strong"); title.textContent = "No tracks in this folder"; const hint = document.createElement("span"); hint.textContent = "Upload audio above to build this theme’s playlist."; empty.append(icon, title, hint); trackList.append(empty); }
+        }
+        async function saveTrackOrder(folder, currentFiles, index, delta) {
+          const reordered = [...currentFiles];
+          const target = index + delta;
+          [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+          const paths = reordered.map((track) => track.path);
+          const { error } = await client.from("radio_playlist_orders").upsert({ theme_folder: folder, tracks: paths, updated_at: new Date().toISOString() }, { onConflict: "theme_folder" });
+          if (error) { setStatus("trackStatus", `Could not save order: ${error.message}. Run updated admin-tools.sql.`); return; }
+          orderByFolder[folder] = paths;
+          await logActivity("reorder playlist", `${folder} playlist order updated`);
+          await Promise.all([loadTracks(true), loadActivity()]);
+          setStatus("trackStatus", `${folder} playlist order saved.`);
+        }
+        async function loadActivity() {
+          const box = $("adminActivity");
+          showLoadingRows(box, 2);
+          const { data, error } = await client.from("radio_admin_activity").select("id,action,detail,created_at").order("created_at", { ascending: false }).limit(20);
+          if (error) { setStatus("activityStatus", "Run the updated admin-tools.sql to enable the activity log."); return; }
+          setStatus("activityStatus", `${data.length} recent action(s)`);
+          if (!data.length) { const empty = document.createElement("div"); empty.className = "admin-empty"; empty.textContent = "Admin actions will appear here."; box.append(empty); return; }
+          data.forEach((item) => {
+            const row = document.createElement("div"); row.className = "admin-activity-item";
+            const label = document.createElement("span"); label.className = "admin-activity-label";
+            const icon = document.createElement("span"); icon.className = "admin-activity-icon";
+            const action = item.action.toLowerCase(); icon.textContent = action.includes("upload") ? "↑" : action.includes("delete") ? "×" : action.includes("reorder") ? "↕" : action.includes("archive") ? "↓" : action.includes("restore") ? "↶" : "•";
+            const text = document.createElement("span"); text.textContent = `${item.action} · ${item.detail}`; label.append(icon, text);
+            const time = document.createElement("time"); time.dateTime = item.created_at; time.textContent = new Date(item.created_at).toLocaleString();
+            row.append(label, time); box.append(row);
+          });
+        }
+        function loadTracks(forceReload = false) {
+          if (trackLoadPromise) {
+            if (forceReload) trackLoadAgain = true;
+            return trackLoadPromise;
+          }
+          trackLoadPromise = (async () => {
+            do {
+              trackLoadAgain = false;
+              await loadTracksNow();
+            } while (trackLoadAgain);
+          })().finally(() => { trackLoadPromise = null; });
+          return trackLoadPromise;
+        }
+        async function loadTracksNow() {
+          setStatus("trackStatus", "Loading Storage folders…");
+          showLoadingRows(trackBox, 3);
+          const folders = ["bus-driver", "baraat-beats", "bhojpuri-bangers"];
+          const orderResult = await client.from("radio_playlist_orders").select("theme_folder,tracks").in("theme_folder", folders);
+          if (!orderResult.error) (orderResult.data || []).forEach((row) => { orderByFolder[row.theme_folder] = row.tracks || []; });
+          allTracks = [];
+          const readFolder = async (folder) => {
+            const files = [];
+            const pending = [folder];
+            while (pending.length) {
+              const path = pending.shift();
+              let offset = 0;
+              while (true) {
+                const { data, error } = await client.storage.from("KalPhirSe").list(path, { limit: 1000, offset, sortBy: { column: "name", order: "asc" } });
+                if (error) throw new Error(folder + ": " + error.message);
+                (data || []).forEach((entry) => {
+                  if (/\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i.test(entry.name)) files.push({ ...entry, path: `${path}/${entry.name}`, folder });
+                  else if (!entry.id && !entry.metadata && entry.name) pending.push(`${path}/${entry.name}`);
+                });
+                if ((data || []).length < 1000) break;
+                offset += data.length;
+              }
+            }
+            const savedOrder = orderByFolder[folder] || [];
+            files.sort((a, b) => {
+              const ai = savedOrder.indexOf(a.path); const bi = savedOrder.indexOf(b.path);
+              if (ai < 0 && bi < 0) return a.name.localeCompare(b.name);
+              if (ai < 0) return 1; if (bi < 0) return -1;
+              return ai - bi;
+            });
+            const uniqueFiles = [...new Map(files.map((file) => [file.path, file])).values()];
+            return { folder, files: uniqueFiles };
+          };
+          let folderResults;
+          try {
+            folderResults = await Promise.all(folders.map(readFolder));
+          } catch (error) {
+            trackBox.replaceChildren();
+            $("statTracks").textContent = "—";
+            setStatus("trackStatus", "Storage playlist scan failed: " + error.message);
+            return;
+          }
+          for (const { folder, files } of folderResults) {
+            allTracks.push(...files);
+            renderFolderTracks(folder, files);
+          }
+          $("statTracks").textContent = allTracks.length;
+          setStatus("trackStatus", `${allTracks.length} track(s) across the three Storage themes.${orderResult.error ? " Playlist-order table needs the updated admin-tools.sql migration." : " Use arrows to save each theme’s playlist order."}`);
+        }
+        $("loginForm").addEventListener("submit", async (event) => {
+          event.preventDefault();
+          if (!client) return showSession();
+          const email = $("adminEmail").value.trim().toLowerCase();
+          if (email !== OWNER) { setStatus("loginStatus", "Use the configured site owner email."); return; }
+          let savedCooldown = 0;
+          try { savedCooldown = Number(sessionStorage.getItem(rateLimitKey)) || 0; } catch { /* Cooldown will be in memory only. */ }
+          if (savedCooldown > Date.now()) {
+            startSignInCooldown(savedCooldown, "Please wait before requesting another link");
+            return;
+          }
+          signInButton.disabled = true;
+          setStatus("loginStatus", "Sending secure sign-in link…");
+          let error;
+          try {
+            ({ error } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href } }));
+          } catch (requestError) {
+            error = requestError;
+          }
+          if (error) {
+            const errorText = `${error.code || ""} ${error.message || ""}`;
+            if (error.status === 429 || /over_email_send_rate_limit|email rate limit exceeded/i.test(errorText)) {
+              const until = Date.now() + 60 * 60 * 1000;
+              startSignInCooldown(until, "Email limit reached; retry after");
+              setStatus("loginStatus", "Supabase’s built-in mailer is limited to 2 emails per hour across the project. Wait for the limit window to reset, or configure custom SMTP in Supabase Auth.");
+              return;
+            }
+            signInButton.disabled = false;
+            setStatus("loginStatus", error.message || "Sign-in link could not be sent.");
+            return;
+          }
+          startSignInCooldown(Date.now() + 60 * 1000, "Resend available in");
+          setStatus("loginStatus", "Sign-in link sent. Check your email; avoid repeated requests while it arrives.");
+        });
+        $("signOut").addEventListener("click", async () => {
+          await client.auth.signOut();
+          adminAuthorizedForPage = false;
+          authLinkVerified = false;
+          content.hidden = true;
+          loginPanel.hidden = false;
+          setStatus("loginStatus", "Signed out. A fresh email link is required to unlock the admin page.");
+        });
+        $("signOutAll").addEventListener("click", async () => {
+          if (!window.confirm("Sign out this admin account from every device?")) return;
+          const { error } = await client.auth.signOut({ scope: "global" });
+          if (error) { setStatus("messageStatus", error.message); return; }
+          lockAdmin("Signed out everywhere. Sign in again to open the admin panel.");
+        });
+        $("refreshMessages").addEventListener("click", loadMessages);
+        $("categoryFilter").addEventListener("change", loadMessages);
+        $("archiveFilter").addEventListener("change", loadMessages);
+        $("messageSearch").addEventListener("input", () => { selectedMessages.clear(); renderMessages(); });
+        ["dateFrom", "dateTo"].forEach((id) => $(id).addEventListener("change", loadMessages));
+        $("selectAllMessages").addEventListener("change", () => {
+          const term = $("messageSearch").value.trim().toLocaleLowerCase();
+          currentMessages.filter((item) => `${item.display_name} ${item.message} ${item.theme}`.toLocaleLowerCase().includes(term)).forEach((item) => {
+            if ($("selectAllMessages").checked) selectedMessages.add(item.id); else selectedMessages.delete(item.id);
+          });
+          renderMessages();
+        });
+        async function bulkArchive(restore = false) {
+          const ids = [...selectedMessages];
+          if (!ids.length) return;
+          const { error } = await client.from("website_suggestions").update({ archived_at: restore ? null : new Date().toISOString() }).in("id", ids);
+          if (error) { setStatus("messageStatus", `${error.message} — check admin-tools.sql archive policy.`); return; }
+          await logActivity(restore ? "bulk restore messages" : "bulk archive messages", `${ids.length} messages`);
+          await Promise.all([loadMessages(), loadOverview(), loadActivity()]);
+        }
+        $("bulkArchive").addEventListener("click", () => bulkArchive(false));
+        $("bulkRestore").addEventListener("click", () => bulkArchive(true));
+        $("bulkDelete").addEventListener("click", async () => {
+          const ids = [...selectedMessages];
+          if (!ids.length || !window.confirm(`Permanently delete ${ids.length} selected message(s)?`)) return;
+          const { error } = await client.from("website_suggestions").delete().in("id", ids);
+          if (error) { setStatus("messageStatus", error.message); return; }
+          await logActivity("bulk delete messages", `${ids.length} messages`);
+          await Promise.all([loadMessages(), loadOverview(), loadActivity()]);
+        });
+        $("refreshActivity").addEventListener("click", loadActivity);
+        setupAdminDropdown("categoryFilter");
+        setupAdminDropdown("trackFolder");
+        setupAdminDropdown("archiveFilter");
+        const jumpToInbox = (category) => {
+          $("categoryFilter").value = category;
+          $("archiveFilter").value = "open";
+          $("categoryFilter").dispatchEvent(new Event("change", { bubbles: true }));
+          $("archiveFilter").dispatchEvent(new Event("change", { bubbles: true }));
+          $("inboxCard").scrollIntoView({ behavior: "smooth", block: "start" });
+        };
+        $("statSuggestionsCard").addEventListener("click", () => jumpToInbox("suggestion"));
+        $("statRequestsCard").addEventListener("click", () => jumpToInbox("song_request"));
+        $("statTracksCard").addEventListener("click", () => $("playlistsCard").scrollIntoView({ behavior: "smooth", block: "start" }));
+        const dropzone = $("uploadDropzone");
+        const fileInput = $("trackFile");
+        const updateSelectedFile = (file) => {
+          $("selectedFileInfo").textContent = file ? `${file.name} · ${formatBytes(file.size)}` : "No file selected";
+          dropzone.classList.toggle("has-file", Boolean(file));
+        };
+        fileInput.addEventListener("change", () => updateSelectedFile(fileInput.files[0]));
+        ["dragenter", "dragover"].forEach((type) => dropzone.addEventListener(type, (event) => { event.preventDefault(); dropzone.classList.add("dragging"); }));
+        ["dragleave", "drop"].forEach((type) => dropzone.addEventListener(type, (event) => { event.preventDefault(); dropzone.classList.remove("dragging"); }));
+        dropzone.addEventListener("drop", (event) => {
+          const file = event.dataTransfer?.files?.[0];
+          if (!file) return;
+          const transfer = new DataTransfer(); transfer.items.add(file); fileInput.files = transfer.files; updateSelectedFile(file);
+        });
+        document.addEventListener("click", (event) => {
+          if (event.target.closest(".admin-dropdown")) return;
+          document.querySelectorAll(".admin-dropdown[aria-expanded=true]").forEach((dropdown) => {
+            dropdown.setAttribute("aria-expanded", "false");
+            dropdown.querySelector(".admin-dropdown-trigger")?.setAttribute("aria-expanded", "false");
+            dropdown.querySelector(".admin-dropdown-menu").hidden = true;
+          });
+        });
+        async function uniqueUploadPath(folder, originalName) {
+          const { data, error } = await client.storage.from("KalPhirSe").list(folder, { limit: 1000, search: originalName });
+          if (error) throw error;
+          const names = new Set((data || []).map((entry) => entry.name));
+          if (!names.has(originalName)) return originalName;
+          const dot = originalName.lastIndexOf(".");
+          const base = dot > 0 ? originalName.slice(0, dot) : originalName;
+          const extension = dot > 0 ? originalName.slice(dot) : "";
+          let copy = 2;
+          while (names.has(`${base} (${copy})${extension}`)) copy++;
+          const nextName = `${base} (${copy})${extension}`;
+          const accepted = window.confirm(`“${originalName}” already exists. Upload this as “${nextName}” to keep both copies?`);
+          if (!accepted) return null;
+          setStatus("trackStatus", `Duplicate filename found; saving as ${nextName}.`);
+          return nextName;
+        }
+        async function uploadWithProgress(path, file) {
+          const { data: sessionData, error: sessionError } = await client.auth.getSession();
+          if (sessionError || !sessionData.session?.access_token) throw sessionError || new Error("Admin session expired. Sign in again.");
+          const segments = path.split("/").map(encodeURIComponent).join("/");
+          const requestUrl = `${config.supabaseUrl.replace(/\/$/, "")}/storage/v1/object/KalPhirSe/${segments}`;
+          await new Promise((resolve, reject) => {
+            const request = new XMLHttpRequest();
+            request.open("POST", requestUrl);
+            request.setRequestHeader("apikey", config.publishableKey);
+            request.setRequestHeader("Authorization", `Bearer ${sessionData.session.access_token}`);
+            request.setRequestHeader("Content-Type", file.type || "audio/mpeg");
+            request.setRequestHeader("x-upsert", "false");
+            request.upload.addEventListener("progress", (progress) => {
+              if (!progress.lengthComputable) return;
+              const percent = Math.round((progress.loaded / progress.total) * 100);
+              $("uploadProgressBar").style.width = `${percent}%`;
+              setStatus("trackStatus", `Uploading ${file.name} · ${percent}%`);
+            });
+            request.addEventListener("load", () => {
+              if (request.status >= 200 && request.status < 300) resolve();
+              else {
+                let message = `Upload failed (${request.status}).`;
+                try { message = JSON.parse(request.responseText).message || message; } catch { /* Keep HTTP fallback. */ }
+                reject(new Error(message));
+              }
+            });
+            request.addEventListener("error", () => reject(new Error("Network error during upload.")));
+            request.addEventListener("abort", () => reject(new Error("Upload cancelled.")));
+            request.send(file);
+          });
+        }
+        $("uploadForm").addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const file = $("trackFile").files[0]; if (!file) return;
+          if (!/\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i.test(file.name)) {
+            setStatus("trackStatus", "Unsupported audio format. Use MP3, M4A, AAC, OGG, OPUS, WAV, or FLAC.");
+            return;
+          }
+          const folder = $("trackFolder").value;
+          $("uploadProgress").hidden = false;
+          $("uploadProgressBar").style.width = "0%";
+          $("uploadForm").querySelector("button[type=submit]").disabled = true;
+          try {
+            const filename = await uniqueUploadPath(folder, file.name);
+            if (!filename) { setStatus("trackStatus", "Upload cancelled; existing track was kept."); return; }
+            await uploadWithProgress(`${folder}/${filename}`, file);
+            await logActivity("upload track", `${folder}/${filename}`);
+            $("trackFile").value = "";
+            updateSelectedFile(null);
+            setStatus("trackStatus", `Upload complete: ${filename}`);
+            await Promise.all([loadTracks(true), loadOverview(), loadActivity()]);
+          } catch (error) {
+            setStatus("trackStatus", error.message || "Upload failed.");
+          } finally {
+            $("uploadForm").querySelector("button[type=submit]").disabled = false;
+            window.setTimeout(() => { $("uploadProgress").hidden = true; }, 900);
+          }
+        });
+        const noteActivity = () => { if (adminAuthorizedForPage && !idleLocked) idleDeadline = Date.now() + IDLE_LIMIT; };
+        ["pointerdown", "keydown", "touchstart"].forEach((name) => document.addEventListener(name, noteActivity, { passive: true }));
+        window.setInterval(() => {
+          if (!adminAuthorizedForPage || idleLocked) return;
+          const remaining = Math.max(0, idleDeadline - Date.now());
+          $("sessionExpiry").textContent = remaining ? `Auto-lock in ${Math.ceil(remaining / 60000)} min idle` : "Locking session…";
+          if (!remaining) lockAdmin();
+        }, 15000);
+        client?.auth.onAuthStateChange((event) => {
+          if (cameFromAuthLink && event === "SIGNED_IN") authLinkVerified = true;
+          if (event === "SIGNED_IN" || adminAuthorizedForPage) window.setTimeout(showSession, 0);
+        });
+        try {
+          const savedCooldown = Number(sessionStorage.getItem(rateLimitKey)) || 0;
+          if (savedCooldown > Date.now()) startSignInCooldown(savedCooldown, "Please wait before requesting another link");
+        } catch { /* Session storage may be blocked. */ }
+        if (client && !cameFromAuthLink) {
+          // A direct visit/reload must not reuse the previous admin session.
+          client.auth.signOut().finally(showSession);
+        } else showSession();
+      })(), { once: true });
+    </script>
+  </body>
+</html>

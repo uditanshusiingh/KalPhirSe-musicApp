@@ -29,6 +29,7 @@
     <script defer src="assets/chat-message-rules.js"></script>
     <script defer src="assets/live-chat.js"></script>
     <script defer src="assets/suggestion-box.js"></script>
+    <script defer src="assets/radio-enhancements.js"></script>
   </head>
   <body class="baraat-page">
     <div class="wrap player-page">
@@ -361,8 +362,9 @@
             </a>
           </div>
           <p class="site-disclaimer">
-            Disclaimer: Audio streams from Supabase Storage. All music rights belong
-            to the respective labels, composers and performers.
+            Disclaimer: Audio plays through YouTube's embedded player or streams from Supabase Storage.
+            All music rights stay with the respective labels, composers and performers.
+            Song credits are put together from film soundtrack listings.
           </p>
           <p class="powered-by">Powered By <span>Uditanshu Kumar</span></p>
           <p class="site-contact">
@@ -376,7 +378,7 @@
     <div id="lightningFlashOverlay" aria-hidden="true"></div>
     <div id="baraatModeFX" aria-hidden="true"></div>
     <audio id="baraatModeAudio" src="assets/Shadi Masala/misterminocha-dhol-beats-141224.mp3" preload="none" loop></audio>
-    <button class="back-to-top" id="backToTop" type="button" aria-label="ऊपर जाएँ" title="ऊपर जाएँ" hidden>↑</button>
+    <button class="back-to-top" id="backToTop" type="button" aria-label="Radio पर वापस जाएँ" title="Radio पर वापस जाएँ" hidden>♫</button>
 
     <script>
       const STORAGE_BUCKET = "KalPhirSe";
@@ -390,9 +392,12 @@
         }
       });
       const backToTop = $("#backToTop");
-      window.addEventListener("scroll", () => {
+      const updateBackToTop = () => {
         backToTop.hidden = window.scrollY < 320;
-      }, { passive: true });
+      };
+      window.addEventListener("scroll", updateBackToTop, { passive: true });
+      window.addEventListener("pageshow", updateBackToTop);
+      updateBackToTop();
       backToTop.addEventListener("click", () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
@@ -420,6 +425,8 @@
       let configured = false;
       const audio = $("#baraatAudio");
       const tracks = [];
+      let useSavedPlaylistOrder = false;
+      window.radioTrackCatalog = tracks;
       const trackState = { index: -1, shuffle: true, loop: true };
       window.YT = { PlayerState: { ENDED: 0, PLAYING: 1, PAUSED: 2 } };
 
@@ -475,6 +482,7 @@
         mute: () => { audio.muted = true; },
         unMute: () => { audio.muted = false; },
         seekTo: (seconds) => { if (Number.isFinite(audio.duration)) audio.currentTime = seconds; },
+        getVolume: () => Math.round(audio.volume * 100),
         setLoop: (value) => { trackState.loop = Boolean(value); },
         setShuffle: (value) => { trackState.shuffle = Boolean(value); },
         playVideoAt: (index) => loadTrack(index),
@@ -490,6 +498,7 @@
           if (index >= 0) loadTrack(index);
         },
       };
+      window.radioPlayer = player;
 
       audio.addEventListener("playing", () => {
         started = true;
@@ -523,34 +532,61 @@
           throw new Error("Supabase config load नहीं हुआ।");
         }
         const storageClient = window.supabase.createClient(config.supabaseUrl, config.publishableKey);
-        let offset = 0;
-        while (true) {
-          const { data, error } = await storageClient.storage.from(STORAGE_BUCKET).list(STORAGE_FOLDER, {
-            limit: 1000,
-            offset,
-            sortBy: { column: "name", order: "asc" },
-          });
-          if (error) throw error;
-          const files = data || [];
-          files
-            .filter((file) => /\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i.test(file.name))
-            .forEach((file) => {
-              const path = `${STORAGE_FOLDER}/${file.name}`;
-              const { data: publicData } = storageClient.storage.from(STORAGE_BUCKET).getPublicUrl(path);
-              const title = file.name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").replace(/\s+/g, " ").trim();
-              tracks.push({ title, url: publicData.publicUrl, cover: "assets/Shadi Masala/Square Thumbnail & Card.webp" });
+        const folders = [STORAGE_FOLDER];
+        while (folders.length) {
+          const folder = folders.shift();
+          let offset = 0;
+          while (true) {
+            const { data, error } = await storageClient.storage.from(STORAGE_BUCKET).list(folder, {
+              limit: 1000,
+              offset,
+              sortBy: { column: "name", order: "asc" },
             });
-          if (files.length < 1000) break;
-          offset += files.length;
+            if (error) throw error;
+            const files = data || [];
+            files.forEach((file) => {
+              if (/\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i.test(file.name)) {
+                const path = `${folder}/${file.name}`;
+                const { data: publicData } = storageClient.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+                const title = file.name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").replace(/\s+/g, " ").trim();
+                tracks.push({ title, url: publicData.publicUrl, path, cover: "assets/Shadi Masala/Square Thumbnail & Card.webp" });
+              } else if (!file.id && !file.metadata && file.name) {
+                folders.push(`${folder}/${file.name}`);
+              }
+            });
+            if (files.length < 1000) break;
+            offset += files.length;
+          }
         }
-        if (!tracks.length) throw new Error(`Storage folder “${STORAGE_FOLDER}” में audio files नहीं मिलीं।`);
+        if (!tracks.length) throw new Error(`Supabase ने ${STORAGE_BUCKET}/${STORAGE_FOLDER} से कोई audio file list नहीं की। Folder/path और files जाँचें, फिर supabase/baraat-beats-storage.sql की SELECT policy चलाएँ। Supported: MP3, M4A, AAC, OGG, OPUS, WAV, FLAC.`);
+        const { data: orderRecord } = await storageClient.from("radio_playlist_orders").select("tracks").eq("theme_folder", STORAGE_FOLDER).maybeSingle();
+        if (Array.isArray(orderRecord?.tracks) && orderRecord.tracks.length) {
+          useSavedPlaylistOrder = true;
+          const savedOrder = orderRecord.tracks;
+          tracks.sort((a, b) => {
+            const ai = savedOrder.indexOf(a.path); const bi = savedOrder.indexOf(b.path);
+            if (ai < 0 && bi < 0) return a.title.localeCompare(b.title);
+            if (ai < 0) return 1; if (bi < 0) return -1;
+            return ai - bi;
+          });
+          trackState.shuffle = false;
+        }
         configured = true;
         ready = true;
         player.setVolume(vol);
-        trackState.index = Math.floor(Math.random() * tracks.length);
+        trackState.index = useSavedPlaylistOrder ? 0 : Math.floor(Math.random() * tracks.length);
         loadTrack(trackState.index, false);
+        window.radioTrackCatalog = tracks;
+        document.dispatchEvent(new Event("radio:catalog-ready"));
+        window.restoreRadioHandoff?.(player);
         say("");
       }
+      window.retryStoragePlaylist = async () => {
+        tracks.length = 0;
+        configured = false;
+        ready = false;
+        await loadStorageTracks();
+      };
       document.addEventListener("DOMContentLoaded", () => {
         loadStorageTracks().catch((error) => {
           console.error("Baraat Beats Storage playlist load failed:", error);
@@ -576,7 +612,7 @@
         if (!started) {
           started = true;
           player.setLoop(true);
-          player.setShuffle(true);
+          player.setShuffle(trackState.shuffle);
           player.playVideoAt(trackState.index >= 0 ? trackState.index : Math.floor(Math.random() * tracks.length));
         } else {
           player.playVideo();
@@ -1114,7 +1150,7 @@
       /* ===== कीबोर्ड ===== */
       document.addEventListener("keydown", (e) => {
         const tag = e.target.tagName;
-        if (tag === "INPUT" || tag === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (["INPUT", "SELECT", "TEXTAREA"].includes(tag) || e.target.isContentEditable || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.code === "Space") {
           if (tag === "BUTTON") return;
           e.preventDefault();

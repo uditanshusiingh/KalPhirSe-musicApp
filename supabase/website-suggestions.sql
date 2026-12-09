@@ -5,9 +5,13 @@ create table if not exists public.website_suggestions (
   user_id uuid not null,
   display_name text not null check (char_length(btrim(display_name)) between 1 and 24),
   message text not null check (char_length(btrim(message)) between 1 and 500),
+  category text not null default 'suggestion' check (category in ('suggestion', 'song_request')),
   theme text not null default 'website' check (char_length(theme) between 1 and 80),
   created_at timestamptz not null default now()
 );
+
+alter table public.website_suggestions
+  add column if not exists category text not null default 'suggestion';
 
 alter table public.website_suggestions enable row level security;
 revoke all on public.website_suggestions from anon, authenticated;
@@ -21,6 +25,7 @@ create policy "Visitors can submit suggestions"
     auth.uid() = user_id
     and char_length(btrim(display_name)) between 1 and 24
     and char_length(btrim(message)) between 1 and 500
+    and category in ('suggestion', 'song_request')
     and char_length(theme) between 1 and 80
   );
 

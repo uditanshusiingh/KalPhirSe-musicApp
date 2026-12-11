@@ -11,8 +11,15 @@
       <div class="suggestion-messages" id="suggestionMessages" role="log" aria-live="polite">
         <article class="suggestion-bubble"><strong>Kal Phir Se</strong><p>Share your ideas for changes, features, or anything that would make the website better.</p></article>
       </div>
-      <label class="live-chat-name-label" for="suggestionCategory">Message type</label>
-      <select class="live-chat-name suggestion-category" id="suggestionCategory">
+      <label class="live-chat-name-label" for="suggestionCategoryPicker">Message type</label>
+      <details class="suggestion-category-picker">
+        <summary id="suggestionCategoryPicker" aria-label="Message type">Website suggestion</summary>
+        <div class="suggestion-category-menu" role="listbox" aria-label="Message type">
+          <button type="button" role="option" data-category="suggestion" aria-selected="true">Website suggestion</button>
+          <button type="button" role="option" data-category="song_request" aria-selected="false">Song request</button>
+        </div>
+      </details>
+      <select class="sr-only" id="suggestionCategory" aria-hidden="true" tabindex="-1">
         <option value="suggestion">Website suggestion</option>
         <option value="song_request">Song request</option>
       </select>
@@ -35,9 +42,26 @@
   const feedback = document.querySelector("#suggestionFeedback");
   const messages = document.querySelector("#suggestionMessages");
   const categoryInput = document.querySelector("#suggestionCategory");
+  const categoryPicker = document.querySelector(".suggestion-category-picker");
+  const categorySummary = document.querySelector("#suggestionCategoryPicker");
   const nameKey = "website_suggestion_name";
   let client;
   let user;
+
+  categoryPicker.addEventListener("click", (event) => {
+    const option = event.target.closest("[data-category]");
+    if (!option) return;
+    categoryInput.value = option.dataset.category;
+    categorySummary.textContent = option.textContent.trim();
+    categoryPicker.querySelectorAll("[data-category]").forEach((item) => {
+      item.setAttribute("aria-selected", String(item === option));
+    });
+    categoryPicker.open = false;
+  });
+  document.addEventListener("click", (event) => {
+    if (categoryPicker.open && !categoryPicker.contains(event.target)) categoryPicker.open = false;
+  });
+  dialog.addEventListener("close", () => { categoryPicker.open = false; });
 
   try { nameInput.value = localStorage.getItem(nameKey) || ""; } catch (error) { /* Keep working when storage is unavailable. */ }
 
@@ -75,7 +99,6 @@
   triggers.forEach((trigger) => trigger.addEventListener("click", (event) => {
     event.preventDefault();
     if (!dialog.open) dialog.showModal();
-    window.setTimeout(() => messageInput.focus(), 50);
   }));
 
   document.querySelector("#suggestionClose").addEventListener("click", () => dialog.close());
@@ -131,6 +154,8 @@
       messages.scrollTop = messages.scrollHeight;
       messageInput.value = "";
       categoryInput.value = "suggestion";
+      categorySummary.textContent = "Website suggestion";
+      categoryPicker.querySelectorAll("[data-category]").forEach((item) => item.setAttribute("aria-selected", String(item.dataset.category === "suggestion")));
       resizeMessageInput();
       feedback.textContent = "Suggestion sent. Thank you!";
     } catch (error) {

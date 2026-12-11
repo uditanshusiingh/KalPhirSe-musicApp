@@ -351,6 +351,7 @@
     }
     installTrackBrowser();
     installMoodDiscovery();
+    installLanguageToggle();
     installPlayerShortcuts();
     const trackCopy = $(".track-copy");
     if (trackCopy && !$(".track-visualizer", trackCopy)) {
@@ -443,6 +444,199 @@
     document.addEventListener("radio:catalog-ready", () => {
       if ($("#radioLibrary")?.open) $("#radioLibrarySearch")?.dispatchEvent(new Event("input"));
     });
+  }
+
+  function installLanguageToggle() {
+    const nav = $(".site-nav .nav-links");
+    if (!nav || $("#siteLanguageToggle")) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = "siteLanguageToggle";
+    button.className = "language-toggle";
+    button.setAttribute("aria-label", "Switch website language");
+    nav.append(button);
+
+    const themeKey = location.pathname.toLowerCase();
+    const theme = themeKey.includes("bus-driver") ? "bus" : themeKey.includes("bhojpuri") ? "bhojpuri" : themeKey.includes("baraat") ? "baraat" : themeKey.includes("bhakti") ? "bhakti" : "kal";
+    const names = { kal: "Kal Phir Se", bus: "Bus Driver", bhojpuri: "Bhojpuri Bangers", baraat: "Baraat Beats", bhakti: "Bhakti Mode" };
+    const copy = {
+      kal: {
+        hi: ["Kal Phir Se — 2000s Bollywood, फिर से सुनिए", "पुराने गाने, छत पर ढलती शाम और रेडियो की आवाज़—Kal Phir Se 2000s Bollywood की यादें आपके ब्राउज़र में वापस लाता है। प्ले दबाइए और वही धुनें फिर से सुनिए।", [["2000s बॉलीवुड रेडियो", "2000s के पुराने Bollywood गाने लगातार सुनिए।"], ["रेडियो वाली यादें", "पुराने रेडियो और मोहल्ले की शामों जैसा सादा, यादों भरा माहौल।"], ["हमेशा उपलब्ध", "मुफ़्त सुनिए—किसी अकाउंट या ऐप की ज़रूरत नहीं।"]], "सुनना कैसे शुरू करें?", ["प्लेयर का Play बटन दबाएँ।", "Next और Previous से गाना बदलें।", "गाने YouTube के एम्बेडेड प्लेयर से चलते हैं।"], ["Kal Phir Se क्या है?", "क्या इसे इस्तेमाल करना मुफ़्त है?", "कौन से गाने बजते हैं?", "अगला या पिछला गाना कैसे चलाएँ?", "गाना नहीं चल रहा—क्या करें?", "क्या यह मोबाइल पर काम करता है?", "Change Theme के विकल्प क्या करते हैं?"], ["2000s Bollywood की यादों से बना रेडियो प्लेयर, जो सीधे आपके ब्राउज़र में चलता है।", "हाँ। सुनने के लिए अकाउंट या ऐप की ज़रूरत नहीं। गाने YouTube के एम्बेडेड प्लेयर से चलते हैं।", "प्लेयर में सेट की गई YouTube playlist के गाने shuffle पर चलते हैं। गानों के अधिकार उनके labels, composers और performers के पास रहते हैं।", "प्लेयर के Next और Previous बटन से playlist में गाना बदलें।", "इंटरनेट कनेक्शन देखें और पेज refresh करें। कुछ YouTube वीडियो embed नहीं हो पाते या playlist private/unavailable हो सकती है। प्लेयर का error message मदद करेगा।", "हाँ, यह आधुनिक मोबाइल ब्राउज़र के लिए responsive है। गाना शुरू करने के लिए Play दबाएँ।", "हर विकल्प एक radio theme खोलता है। इस पेज पर लौटने के लिए browser का Back बटन इस्तेमाल करें।"]],
+        en: ["Kal Phir Se — 2000s Bollywood, Rebuilt in Sound", "Remember old songs, a rooftop at sunset, and the sound of a radio? Kal Phir Se brings those 2000s Bollywood memories back to your browser. Press play and hear those melodies again.", [["2000s Bollywood Radio", "A continuous playlist of beloved 2000s Bollywood songs."], ["Radio Memories", "A warm, nostalgic mood inspired by old radios and neighbourhood evenings."], ["Always Available", "Listen for free—no account or app required."]], "How to start listening", ["Press Play on the player.", "Use Next and Previous to change songs.", "Songs play through YouTube's embedded player."], ["What is Kal Phir Se?", "Is it free to use?", "Which songs are played?", "How do I skip to the next or previous song?", "A song won't play. What can I do?", "Does it work on mobile?", "What do the Change Theme options do?"], ["A radio player inspired by 2000s Bollywood memories, right in your browser.", "Yes. No account or app is needed. Songs play through YouTube's embedded player.", "Songs from the configured YouTube playlist play in shuffle. Music rights remain with their labels, composers, and performers.", "Use the player's Next and Previous buttons to change songs.", "Check your internet connection and refresh the page. Some YouTube videos cannot be embedded, or a playlist may be private or unavailable. Check the player error message.", "Yes. The site is responsive on modern mobile browsers. Press Play to start listening.", "Each option opens a different radio theme. Use your browser's Back button to return to this page."]]
+      },
+      bus: {
+        hi: ["Bus Driver — हाईवे की रात वाली playlist", "Bus Driver उस एहसास के लिए बना है जब सजी हुई भारतीय बस या ट्रक आधी रात के बाद हाईवे पर दौड़ता है और डैशबोर्ड की लाइटें चमकती हैं। Play दबाएँ और लंबे सफ़र के गाने सुनें।", [["हाईवे रेडियो", "लंबे सफ़र और खुली सड़क के लिए लगातार गाने।"], ["सफ़र वाली यादें", "रात के रास्तों और डैशबोर्ड रेडियो जैसा सुकून।"], ["हमेशा उपलब्ध", "मुफ़्त सुनिए—किसी अकाउंट या ऐप की ज़रूरत नहीं।"]], "सुनना कैसे शुरू करें?", ["प्लेयर का Play बटन दबाएँ।", "Next और Previous से गाना बदलें।", "गाने Supabase Storage से stream होते हैं।"], ["Bus Driver क्या है?", "क्या इसे इस्तेमाल करना मुफ़्त है?", "कौन से गाने बजते हैं?", "अगला या पिछला गाना कैसे चलाएँ?", "गाना नहीं चल रहा—क्या करें?", "क्या यह मोबाइल पर काम करता है?", "Change Theme के विकल्प क्या करते हैं?"], ["लंबे सफ़र के माहौल के लिए बना रेडियो प्लेयर, जो आपके ब्राउज़र में चलता है।", "हाँ। सुनने के लिए अकाउंट या ऐप की ज़रूरत नहीं। गाने Supabase Storage से stream होते हैं।", "Bus Driver के Storage folder के गाने shuffle पर चलते हैं। गानों के अधिकार उनके labels, composers और performers के पास रहते हैं।", "प्लेयर के Next और Previous बटन से playlist में गाना बदलें।", "इंटरनेट देखें और पेज refresh करें। audio files न खुलें तो Supabase bucket access और folder का नाम जाँचें।", "हाँ, यह आधुनिक मोबाइल ब्राउज़र के लिए responsive है। Play दबाकर सुनना शुरू करें।", "हर विकल्प एक अलग radio theme खोलता है। इस पेज पर लौटने के लिए browser का Back बटन दबाएँ।"]],
+        en: ["Bus Driver — The Highway Raat Playlist", "Bus Driver is made for the feeling of a decorated Indian bus or truck rolling down the highway after midnight, with dashboard lights glowing. Press play and enjoy songs for the long road ahead.", [["Highway Radio", "A steady soundtrack for long drives and open roads."], ["Memories from the Road", "A peaceful mood inspired by night routes and dashboard radios."], ["Always Available", "Listen for free—no account or app required."]], "How to start listening", ["Press Play on the player.", "Use Next and Previous to change songs.", "Songs stream from Supabase Storage."], ["What is Bus Driver?", "Is it free to use?", "Which songs are played?", "How do I skip to the next or previous song?", "A song won't play. What can I do?", "Does it work on mobile?", "What do the Change Theme options do?"], ["A radio player for long-road journeys, running right in your browser.", "Yes. No account or app is needed. Songs stream from Supabase Storage.", "Songs in the Bus Driver Storage folder play in shuffle. Music rights remain with their labels, composers, and performers.", "Use the player's Next and Previous buttons to change songs.", "Check your connection and refresh. If audio files do not load, check Supabase bucket access and the folder name.", "Yes. The site works on modern mobile browsers. Press Play to start listening.", "Each option opens a different radio theme. Use your browser's Back button to return here."]]
+      },
+      bhojpuri: {
+        hi: ["भोजपुरी Bangers", "भोजपुरी Bangers पर भोजपुरी और बिहारी हिट गानों व DJ रीमिक्स का लगातार mix सुनें—जैसा शादी की बारात, गाँव के मेले या DJ ट्रैक्टर पर बजता है। Play दबाएँ और bass को माहौल बनाने दें।", [["लगातार भोजपुरी Bangers", "भोजपुरी और बिहारी हिट गानों व DJ रीमिक्स का पार्टी mix।"], ["भोजपुरी की यादें", "हर बार आने पर घर की याद दिलाने वाली भोजपुरी पंक्तियाँ।"], ["मुफ़्त, बिना साइन-अप", "मोबाइल या desktop पर चलाएँ—कोई ऐप, अकाउंट या शुल्क नहीं।"]], "सुनना कैसे शुरू करें?", ["प्लेयर का Play बटन दबाएँ।", "Next और Previous से गाना बदलें।", "गाने Supabase Storage से stream होते हैं।"], ["Bhojpuri Bangers क्या है?", "क्या इसे इस्तेमाल करना मुफ़्त है?", "कौन से गाने बजते हैं?", "अगला या पिछला गाना कैसे चलाएँ?", "गाना नहीं चल रहा—क्या करें?", "क्या यह मोबाइल पर काम करता है?", "Change Theme के विकल्प क्या करते हैं?"], ["भोजपुरी हिट गानों की playlist वाला radio player, जो सीधे आपके browser में चलता है।", "हाँ। सुनने के लिए अकाउंट या ऐप की ज़रूरत नहीं। गाने Supabase Storage से stream होते हैं।", "Bhojpuri Bangers Storage folder के गाने shuffle पर चलते हैं। इनके अधिकार labels, composers और performers के पास हैं।", "प्लेयर के Next और Previous बटन से गाना बदलें।", "इंटरनेट देखें और पेज refresh करें। audio न खुले तो Supabase bucket access और folder का नाम जाँचें।", "हाँ, यह आधुनिक मोबाइल ब्राउज़र पर responsive है। Play दबाकर सुनें।", "हर विकल्प एक अलग radio theme खोलता है। इस पेज पर लौटने के लिए browser का Back बटन दबाएँ।"]],
+        en: ["Bhojpuri Bangers", "Bhojpuri Bangers streams a non-stop mix of Bhojpuri and Bihari hits and DJ remixes—the kind of music you might hear at a wedding baraat, village fair, or from a decorated DJ tractor. Press play and let the bass set the mood.", [["Bhojpuri Bangers, Non-Stop", "A party-ready mix of Bhojpuri and Bihari hits with DJ remixes."], ["Nostalgic Bhojpuri Quotes", "Rotating Bhojpuri lines bring a little ghar-ki-yaad with every visit."], ["Free, No Sign-Up", "Listen on desktop or mobile—no app, account, or charge."]], "How to start listening", ["Press Play on the player.", "Use Next and Previous to change songs.", "Songs stream from Supabase Storage."], ["What is Bhojpuri Bangers?", "Is it free to use?", "Which songs are played?", "How do I skip to the next or previous song?", "A song won't play. What can I do?", "Does it work on mobile?", "What do the Change Theme options do?"], ["A radio player with a playlist of Bhojpuri hits, right in your browser.", "Yes. No account or app is needed. Songs stream from Supabase Storage.", "Songs in the Bhojpuri Bangers Storage folder play in shuffle. Music rights remain with their labels, composers, and performers.", "Use the player's Next and Previous buttons to change songs.", "Check your connection and refresh. If audio does not load, check Supabase bucket access and the folder name.", "Yes. The site is responsive on modern mobile browsers. Press Play to start listening.", "Each option opens a different radio theme. Use your browser's Back button to return here."]]
+      },
+      baraat: {
+        hi: ["Baraat Beats — शादी वाली मस्ती", "Baraat Beats देसी शादी, बारात और DJ की मस्ती आपके browser में लाता है। Play दबाइए और शादी के गाने व मज़ेदार किस्से सुनिए।", [["शादी वाला रेडियो", "बारात और शादी के यादगार गानों की playlist।"], ["बैंड-बाजा और यादें", "नाच और देसी शादी के मज़ेदार माहौल के साथ।"], ["हमेशा उपलब्ध", "मुफ़्त सुनिए—किसी अकाउंट या ऐप की ज़रूरत नहीं।"]], "सुनना कैसे शुरू करें?", ["प्लेयर का Play बटन दबाएँ।", "Next और Previous से गाना बदलें।", "गाने Supabase Storage से stream होते हैं।"], ["Baraat Beats क्या है?", "क्या इसे इस्तेमाल करना मुफ़्त है?", "कौन से गाने बजते हैं?", "अगला या पिछला गाना कैसे चलाएँ?", "गाना नहीं चल रहा—क्या करें?", "क्या यह मोबाइल पर काम करता है?", "Change Theme के विकल्प क्या करते हैं?"], ["देसी शादी और बारात के गानों से बना radio player, जो आपके browser में चलता है।", "हाँ। सुनने के लिए अकाउंट या ऐप की ज़रूरत नहीं। गाने Supabase Storage से stream होते हैं।", "Baraat Beats Storage folder के गाने shuffle पर चलते हैं। गानों के अधिकार उनके labels, composers और performers के पास रहते हैं।", "प्लेयर के Next और Previous बटन से गाना बदलें।", "इंटरनेट देखें और पेज refresh करें। audio न खुले तो Supabase bucket access और folder का नाम जाँचें।", "हाँ, यह आधुनिक मोबाइल ब्राउज़र पर responsive है। Play दबाकर सुनें।", "हर विकल्प एक अलग radio theme खोलता है। इस पेज पर लौटने के लिए browser का Back बटन दबाएँ।"]],
+        en: ["Baraat Beats — Wedding Celebration", "Baraat Beats brings the fun of a desi wedding, baraat, and DJ to your browser. Press play for wedding songs and lively celebration stories.", [["Wedding Radio", "A playlist of memorable baraat and wedding songs."], ["Band, Baaja & Memories", "A lively desi wedding atmosphere full of dance and celebration."], ["Always Available", "Listen for free—no account or app required."]], "How to start listening", ["Press Play on the player.", "Use Next and Previous to change songs.", "Songs stream from Supabase Storage."], ["What is Baraat Beats?", "Is it free to use?", "Which songs are played?", "How do I skip to the next or previous song?", "A song won't play. What can I do?", "Does it work on mobile?", "What do the Change Theme options do?"], ["A radio player of desi wedding and baraat songs, right in your browser.", "Yes. No account or app is needed. Songs stream from Supabase Storage.", "Songs in the Baraat Beats Storage folder play in shuffle. Music rights remain with their labels, composers, and performers.", "Use the player's Next and Previous buttons to change songs.", "Check your connection and refresh. If audio does not load, check Supabase bucket access and the folder name.", "Yes. The site is responsive on modern mobile browsers. Press Play to start listening.", "Each option opens a different radio theme. Use your browser's Back button to return here."]]
+      },
+      bhakti: {
+        hi: ["Bhakti Mode — भक्ति संगीत, रोज़ का सुकून", "Bhakti Mode भजन, आरती और सुकून भरी devotional धुनें आपके browser में लाता है। Play दबाइए और दिन की शुरुआत शांति से कीजिए।", [["भजन और आरती रेडियो", "आरती, भजन और भक्तिमय धुनें लगातार सुनें।"], ["पूजा का सुकून", "घर की पूजा और सुबह की शांति जैसा माहौल।"], ["हमेशा उपलब्ध", "मुफ़्त सुनिए—किसी अकाउंट या ऐप की ज़रूरत नहीं।"]], "सुनना कैसे शुरू करें?", ["प्लेयर का Play बटन दबाएँ।", "Next और Previous से गाना बदलें।", "गाने YouTube के embedded player से चलते हैं।"], ["Bhakti Mode क्या है?", "क्या इसे इस्तेमाल करना मुफ़्त है?", "कौन से गाने बजते हैं?", "अगला या पिछला गाना कैसे चलाएँ?", "गाना नहीं चल रहा—क्या करें?", "क्या यह मोबाइल पर काम करता है?", "Change Theme के विकल्प क्या करते हैं?"], ["भजन और आरती के लिए बना devotional radio player, जो आपके browser में चलता है।", "हाँ। सुनने के लिए अकाउंट या ऐप की ज़रूरत नहीं। गाने YouTube के embedded player से चलते हैं।", "प्लेयर में सेट की गई YouTube playlist के गाने shuffle पर चलते हैं। गानों के अधिकार उनके labels, composers और performers के पास रहते हैं।", "प्लेयर के Next और Previous बटन से playlist में गाना बदलें।", "इंटरनेट देखें और पेज refresh करें। कुछ YouTube वीडियो embed नहीं हो पाते या playlist private/unavailable हो सकती है। प्लेयर का error message देखें।", "हाँ, यह आधुनिक मोबाइल ब्राउज़र पर responsive है। Play दबाकर सुनना शुरू करें।", "हर विकल्प एक अलग radio theme खोलता है। इस पेज पर लौटने के लिए browser का Back बटन दबाएँ।"]],
+        en: ["Bhakti Mode — Devotional Music, Daily Peace", "Bhakti Mode brings bhajans, aartis, and peaceful devotional melodies to your browser. Press play and begin your day in a calmer mood.", [["Bhajan & Aarti Radio", "A continuous stream of aartis, bhajans, and devotional melodies."], ["Peace for Prayer Time", "A soothing atmosphere inspired by morning prayers at home."], ["Always Available", "Listen for free—no account or app required."]], "How to start listening", ["Press Play on the player.", "Use Next and Previous to change songs.", "Songs play through YouTube's embedded player."], ["What is Bhakti Mode?", "Is it free to use?", "Which songs are played?", "How do I skip to the next or previous song?", "A song won't play. What can I do?", "Does it work on mobile?", "What do the Change Theme options do?"], ["A devotional radio player for bhajans and aartis, running right in your browser.", "Yes. No account or app is needed. Songs play through YouTube's embedded player.", "Songs from the configured YouTube playlist play in shuffle. Music rights remain with their labels, composers, and performers.", "Use the player's Next and Previous buttons to change songs.", "Check your connection and refresh. Some YouTube videos cannot be embedded, or a playlist may be private or unavailable. Check the player error message.", "Yes. The site is responsive on modern mobile browsers. Press Play to start listening.", "Each option opens a different radio theme. Use your browser's Back button to return here."]]
+      }
+    };
+
+    const makeHindiEnglishMix = (value) => {
+      if (Array.isArray(value)) return value.map(makeHindiEnglishMix);
+      if (typeof value !== "string") return value;
+      return value
+        .replaceAll("सुनना कैसे शुरू करें?", "Listening कैसे start करें?")
+        .replaceAll("प्लेयर का Play बटन दबाएँ।", "Player पर Play दबाएँ।")
+        .replaceAll("Next और Previous से गाना बदलें।", "Next और Previous से track change करें।")
+        .replaceAll("क्या इसे इस्तेमाल करना मुफ़्त है?", "क्या इसे use करना free है?")
+        .replaceAll("कौन से गाने बजते हैं?", "कौन से songs play होते हैं?")
+        .replaceAll("अगला या पिछला गाना कैसे चलाएँ?", "Next या Previous track कैसे चलाएँ?")
+        .replaceAll("गाना नहीं चल रहा—क्या करें?", "Song play नहीं हो रहा—क्या करें?")
+        .replaceAll("क्या यह मोबाइल पर काम करता है?", "क्या यह mobile पर काम करता है?")
+        .replaceAll("प्लेयर के Next और Previous बटन से playlist में गाना बदलें।", "Player के Next और Previous buttons से playlist में track change करें।")
+        .replaceAll("इंटरनेट कनेक्शन देखें और पेज refresh करें।", "Internet connection check करें और page refresh करें।")
+        .replaceAll("इंटरनेट देखें और पेज refresh करें।", "Internet check करें और page refresh करें।")
+        .replaceAll("मुफ़्त सुनिए—किसी अकाउंट या ऐप की ज़रूरत नहीं।", "Free सुनें—किसी account या app की ज़रूरत नहीं।")
+        .replaceAll("हमेशा उपलब्ध", "Always available");
+    };
+    Object.keys(copy).forEach((key) => { copy[key].hi = makeHindiEnglishMix(copy[key].hi); });
+
+    let language = "hi";
+    try { language = localStorage.getItem("radio_site_language_v1") || "hi"; } catch { /* Use Hindi by default. */ }
+    window.getRadioSiteLanguage = () => language;
+    const themeCopy = copy[theme];
+    const baseTitle = document.title;
+    function setText(element, value, html = false) {
+      if (!element) return;
+      if (!element.dataset.languageOriginal) element.dataset.languageOriginal = element.innerHTML;
+      if (language === "hi" || language === "en") {
+        const key = element.dataset.languageKey || "";
+        if (value != null) html ? element.innerHTML = value : element.textContent = value;
+        if (key) element.dataset.languageTranslated = language;
+      }
+    }
+    function apply() {
+      const values = themeCopy[language];
+      button.textContent = language === "hi" ? "EN" : "हि+EN";
+      button.setAttribute("aria-label", language === "hi" ? "Switch website to English" : "Switch website to Hindi-English mix");
+      document.documentElement.lang = language;
+      const navLabels = language === "hi" ? ["About", "FAQ", "💡 Suggestion"] : ["About", "FAQ", "💡 Suggestion"];
+      const navItems = nav.querySelectorAll(".nav-action, .suggestion-trigger");
+      navItems.forEach((item, i) => { if (navLabels[i]) item.textContent = navLabels[i]; });
+      const themeSummary = $(".theme-picker > summary");
+      if (themeSummary) themeSummary.childNodes[0].textContent = language === "hi" ? "Theme बदलें" : "Change Theme";
+      const moodShortcuts = { "index.html": "🌇 Shaam", "bus-driver.html": "🛣️ Highway", "baraat-beats.html": "🎉 Party", "bhojpuri-bangers.html": "🥁 Desi", "bhakti-mode.html": "🪷 Sukoon" };
+      $(".theme-moods")?.querySelectorAll("a").forEach((link) => { const target = new URL(link.href, location.href).pathname.split("/").pop() || "index.html"; if (moodShortcuts[target]) setText(link, moodShortcuts[target]); });
+      const rainLabel = $("#rainLabel");
+      if (rainLabel) rainLabel.textContent = language === "hi" ? "Baarish?" : "Rain?";
+      const chatLabel = $(".chat-quick-link > span:not(.chat-unread-badge)");
+      if (chatLabel) chatLabel.textContent = "Live Chat";
+      const shareLabel = $("#shareTrigger span");
+      if (shareLabel) shareLabel.textContent = "Share";
+      const miscLabels = [
+        [".misc-popover > .misc-label", language === "hi" ? "Sleep timer" : "Sleep timer"],
+        [".misc-popover > span.misc-label", language === "hi" ? "Current song" : "Current Song"],
+        ["#favoriteToggle", language === "hi" ? "♡ Favourite में save करें" : "♡ Save Favourite"],
+        ["#showSavedTracks", language === "hi" ? "♥ Saved songs" : "♥ Saved Songs"],
+        ["#stopAfterSong", language === "hi" ? "इस song के बाद stop करें" : "Stop After This Song"],
+        ["#playlistShortcut", language === "hi" ? "♫ Playlist" : "♫ Playlist"],
+        ["#expandPlayerToggle", language === "hi" ? "⛶ Player बड़ा करें" : "⛶ Expand player"],
+      ];
+      miscLabels.forEach(([selector, label]) => {
+        const element = $(selector);
+        if (element && !element.matches("#showSavedTracks")) setText(element, label);
+        else if (element?.matches("#showSavedTracks")) {
+          const count = $("#savedTracksCount", element)?.textContent || "0";
+          element.innerHTML = `${label} <span id="savedTracksCount">${count}</span>`;
+        }
+      });
+      const sleepOptions = $("#sleepPicker")?.querySelectorAll(".sleep-option") || [];
+      sleepOptions.forEach((option) => {
+        const minutes = Number(option.dataset.sleepValue);
+        option.textContent = minutes === 0 ? "Off" : `${minutes} min`;
+      });
+      const sleepSummary = $("#sleepTimerSummary");
+      if (sleepSummary && $("#sleepTimer")?.value === "0") sleepSummary.textContent = "Off";
+      const controls = [
+        ["#prev", language === "hi" ? "Previous track" : "Previous song"],
+        ["#play", language === "hi" ? "Play song" : "Play song"],
+        ["#next", language === "hi" ? "Next track" : "Next song"],
+      ];
+      controls.forEach(([selector, label]) => { const el = $(selector); if (el) el.setAttribute("aria-label", label); });
+      $("#shareTrigger")?.setAttribute("aria-label", language === "hi" ? "अभी चल रहा song share करें" : "Share the currently playing song");
+      $("#miscToggle")?.setAttribute("aria-label", language === "hi" ? "Player options" : "Player options");
+      $("#volumeRange")?.setAttribute("aria-label", language === "hi" ? "Volume level" : "Volume level");
+      const quote = $("#quote");
+      const discovery = $("#moodDiscovery");
+      if (discovery) {
+        const moods = language === "hi" ? { "index.html": "Shaam ki yaadein", "bus-driver.html": "Highway ki raat", "bhojpuri-bangers.html": "Desi dance energy", "baraat-beats.html": "Shaadi ka celebration", "bhakti-mode.html": "Bhajan aur sukoon" } : { "index.html": "Shaam ki nostalgia", "bus-driver.html": "Highway ki raat", "bhojpuri-bangers.html": "Desi dance energy", "baraat-beats.html": "Wedding celebration", "bhakti-mode.html": "Bhajan aur sukoon" };
+        const heading = $(".mood-discovery-heading .eyebrow", discovery); if (heading) setText(heading, language === "hi" ? "Abhi playing" : "NOW TUNING");
+        const intro = $(".mood-discovery-heading > p", discovery); if (intro) setText(intro, language === "hi" ? "Apne next moment ke liye ek radio choose करें।" : "Pick a radio for your next moment.");
+        const surprise = $(".surprise-radio-button", discovery); if (surprise) setText(surprise, language === "hi" ? "✦ Surprise me" : "✦ Surprise me");
+        discovery.querySelectorAll(".mood-card").forEach((card) => { const target = new URL(card.href, location.href).pathname.split("/").pop() || "index.html"; const label = $(".mood-card-copy small", card); if (label && moods[target]) setText(label, moods[target]); });
+      }
+      const chatDialog = $("#liveChatDialog");
+      if (chatDialog) {
+        setText($("#liveChatTitle", chatDialog), "Live Chat");
+        const chatStatus = $("#liveChatStatus", chatDialog); if (chatStatus && /connect|जुड़/i.test(chatStatus.textContent)) setText(chatStatus, language === "hi" ? "Chat से connect हो रहे हैं…" : "Connecting to chat…");
+        chatDialog.querySelectorAll(".live-chat-name-label").forEach((label) => setText(label, language === "hi" ? "आपका name" : "Your name"));
+        const chatName = $("#liveChatName", chatDialog); if (chatName) chatName.placeholder = language === "hi" ? "Chat में दिखने वाला name" : "Name shown in chat";
+        const chatEmpty = $("#liveChatEmpty", chatDialog); if (chatEmpty && /Chat messages|चैट संदेश/i.test(chatEmpty.textContent)) setText(chatEmpty, language === "hi" ? "Chat messages यहाँ दिखेंगे।" : "Chat messages will appear here.");
+        const chatMessage = $("#liveChatMessage", chatDialog); if (chatMessage) chatMessage.placeholder = language === "hi" ? "अपना message लिखें…" : "Type a message…";
+      }
+      const suggestionDialog = $("#suggestionDialog");
+      if (suggestionDialog) {
+        setText($("#suggestionTitle", suggestionDialog), "💡 Website Suggestion");
+        const prompt = $(".live-chat-header p", suggestionDialog); if (prompt) setText(prompt, language === "hi" ? "बताएँ कि आप क्या improve या add करना चाहेंगे।" : "Tell us what you’d like to improve or add.");
+        const introBubble = $(".suggestion-bubble p", suggestionDialog); if (introBubble) setText(introBubble, language === "hi" ? "Website में बदलाव, new feature या किसी improvement के लिए अपना suggestion भेजें।" : "Share your ideas for changes, features, or anything that would make the website better.");
+        const categoryLabel = $("label[for='suggestionCategoryPicker']", suggestionDialog); if (categoryLabel) setText(categoryLabel, "Message type");
+        const songRequest = $("#suggestionCategory", suggestionDialog)?.value === "song_request";
+        const categoryName = songRequest ? "Song request" : "Website suggestion";
+        setText($("#suggestionCategoryPicker", suggestionDialog), categoryName);
+        suggestionDialog.querySelectorAll("[data-category]").forEach((option) => setText(option, option.dataset.category === "song_request" ? "Song request" : "Website suggestion"));
+        const suggestionName = $("#suggestionName", suggestionDialog); if (suggestionName) suggestionName.placeholder = language === "hi" ? "अपना name" : "Name";
+        const suggestionText = $("#suggestionMessage", suggestionDialog); if (suggestionText) suggestionText.placeholder = language === "hi" ? "अपना suggestion लिखें…" : "Type your suggestion…";
+      }
+      const about = $("#about");
+      const faq = $("#faq");
+      const set = (selector, text, root = document) => setText($(selector, root), text);
+      set("#aboutTitle", values[0]);
+      set("#about > p", values[1], about);
+      const features = $(".feature-row", about)?.querySelectorAll("article") || [];
+      features.forEach((card, i) => {
+        if (values[2][i]) { setText($("h3", card), values[2][i][0]); setText($("p", card), values[2][i][1]); }
+      });
+      const headings = about?.querySelectorAll(":scope > h2") || [];
+      if (headings[1]) setText(headings[1], values[3]);
+      about?.querySelectorAll(".steps-list p").forEach((item, i) => setText(item, values[4][i]));
+      set(".eyebrow", language === "hi" ? "Know more" : "NEED TO KNOW", faq);
+      const faqTitle = $("#faqTitle", faq);
+      if (faqTitle) setText(faqTitle, `${names[theme]} <span>FAQ</span>`, true);
+      set("#faq > p", language === "hi" ? "Player, playlist aur listening se जुड़े common सवाल।" : "Common questions about the player, playlist, and listening.", faq);
+      faq?.querySelectorAll("details").forEach((detail, i) => {
+        if (values[5][i]) setText($("summary", detail), values[5][i]);
+        if (values[6][i]) setText($("p", detail), values[6][i]);
+      });
+      const back = $(".back-to-radio", faq);
+      if (back) setText(back, language === "hi" ? "↑ Radio पर वापस जाएँ" : "↑ Back to radio");
+      const disclaimer = $(".site-disclaimer");
+      if (disclaimer) setText(disclaimer, language === "hi" ? "Disclaimer: Audio YouTube के embedded player से चलता है या Supabase Storage से stream होता है। सभी music rights संबंधित labels, composers और performers के पास हैं। Song credits film soundtrack listings से लिए गए हैं।" : "Disclaimer: Audio plays through YouTube's embedded player or streams from Supabase Storage. All music rights stay with the respective labels, composers, and performers. Song credits are compiled from film soundtrack listings.");
+      const sub = $(".site-footer-subtitle");
+      if (sub) setText(sub, language === "hi" ? `${names[theme]} · Music Radio` : sub.dataset.languageOriginal || sub.textContent);
+      const powered = $(".powered-by");
+      if (powered) setText(powered, language === "hi" ? "Made by · <span>Uditanshu Kumar</span>" : "Powered By · <span>Uditanshu Kumar</span>", true);
+      const contact = $(".site-contact");
+      if (contact && contact.childElementCount) {
+        const label = [...contact.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+        if (label) label.textContent = language === "hi" ? "Contact: " : "contact: ";
+      }
+      if (quote) quote.lang = language;
+      document.title = language === "hi" ? `${names[theme]} · Music Radio` : baseTitle;
+      try { localStorage.setItem("radio_site_language_v1", language); } catch { /* Keep the current page language. */ }
+    }
+    button.addEventListener("click", () => { language = language === "hi" ? "en" : "hi"; apply(); });
+    apply();
   }
 
   function installLegalFooter() {
